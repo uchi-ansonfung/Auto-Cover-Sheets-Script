@@ -14,9 +14,14 @@ pytest.importorskip("PySide6")
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
+from coversheets.gui.dialogs import ProgressWindow
 from coversheets.gui.job_table import COL_INCLUDE, COL_LABEL, JobTableModel
 from coversheets.gui.preview import pypdfium2_available, rasterize_cover_page
-from coversheets.gui.theme import format_window_geometry, parse_window_geometry
+from coversheets.gui.theme import (
+    apply_appearance,
+    format_window_geometry,
+    parse_window_geometry,
+)
 from coversheets.process import JobItem
 
 
@@ -63,3 +68,25 @@ def test_rasterize_cover_page_when_pypdfium2_present(qapp: QApplication) -> None
     assert image is not None
     assert image.width() > 100
     assert image.height() > 100
+
+
+def test_system_appearance_keeps_shared_stylesheet(qapp: QApplication) -> None:
+    apply_appearance("Light")
+    light_sheet = qapp.styleSheet()
+    apply_appearance("System")
+    system_sheet = qapp.styleSheet()
+    assert light_sheet
+    assert system_sheet
+    assert "QPushButton[role=\"primary\"]" in system_sheet
+    apply_appearance("Dark")
+    assert qapp.styleSheet()
+    assert "#4c8dff" in qapp.styleSheet()
+
+
+def test_progress_bar_matches_displayed_count(qapp: QApplication) -> None:
+    win = ProgressWindow(total=3)
+    win.set_progress(2, 3, "Exhibit_B_Invoice.pdf")
+    assert win.count_label.text() == "2 / 3"
+    assert win.bar.value() == 2
+    assert win.status_label.text() == "Exhibit_B_Invoice.pdf"
+    win.force_close()

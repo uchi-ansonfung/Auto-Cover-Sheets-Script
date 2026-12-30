@@ -14,7 +14,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from coversheets import OUTPUT_PREFIX
+from coversheets import OUTPUT_PREFIX, __author__, __version__
+from coversheets.gui.theme import set_button_role
 
 
 class WelcomeDialog(QDialog):
@@ -29,14 +30,18 @@ class WelcomeDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Welcome")
         self.setModal(True)
+        self.setMinimumWidth(440)
         self._on_finish = on_finish
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 22, 24, 20)
+        layout.setSpacing(10)
         heading = QLabel("Add cover sheets to exhibit PDFs")
         font = heading.font()
         font.setPointSize(14)
         font.setBold(True)
         heading.setFont(font)
+        heading.setWordWrap(True)
         layout.addWidget(heading)
 
         steps = [
@@ -47,20 +52,29 @@ class WelcomeDialog(QDialog):
             "(your originals stay unchanged).",
         ]
         for line in steps:
-            layout.addWidget(QLabel(line))
+            label = QLabel(line)
+            label.setWordWrap(True)
+            layout.addWidget(label)
+            layout.addSpacing(4)
 
         tip = QLabel(
             "Tip: turn on “Make text searchable” if the scans should be searchable."
         )
         tip.setWordWrap(True)
+        tip.setProperty("role", "muted")
         layout.addWidget(tip)
 
         self._dont_show = QCheckBox("Don’t show this again")
         layout.addWidget(self._dont_show)
 
+        credit = QLabel(f"{__author__} · v{__version__}")
+        credit.setProperty("role", "muted")
+        layout.addWidget(credit)
+
         buttons = QHBoxLayout()
         buttons.addStretch(1)
         start = QPushButton("Get started")
+        set_button_role(start, "primary")
         start.setDefault(True)
         start.clicked.connect(self.accept)
         buttons.addWidget(start)

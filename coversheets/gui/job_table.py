@@ -5,12 +5,17 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
+from PySide6.QtGui import QBrush, QColor, QPainter, QPalette, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QHBoxLayout,
     QHeaderView,
     QLabel,
     QPushButton,
     QStackedWidget,
+    QStyle,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
     QTableView,
     QVBoxLayout,
     QWidget,
@@ -18,6 +23,7 @@ from PySide6.QtWidgets import (
 
 from coversheets.cover import cover_label_from_filename
 from coversheets.gui.copy import truncate_middle
+from coversheets.gui.theme import TABLE_ROW_HEIGHT, active_colors, set_button_role
 from coversheets.process import JobItem
 
 COL_INCLUDE = 0
@@ -25,6 +31,28 @@ COL_FILE = 1
 COL_LABEL = 2
 COL_FOLDER = 3
 HEADERS = ("Include", "PDF file", "Cover title", "Location")
+
+
+class CoverTitleDelegate(QStyledItemDelegate):
+    """Draw a faint underline so Cover title looks editable."""
+
+    def paint(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
+        super().paint(painter, option, index)
+        if not index.isValid():
+            return
+        hovered = bool(option.state & QStyle.StateFlag.State_MouseOver)
+        selected = bool(option.state & QStyle.StateFlag.State_Selected)
+        colors = active_colors()
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+        cue = QColor(colors["accent"] if hovered or selected else colors["muted"])
+        cue.setAlpha(180 if hovered or selected else 110)
+        pen = QPen(cue)
+        pen.setStyle(Qt.PenStyle.DotLine)
+        painter.setPen(pen)
+        rect = option.rect.adjusted(10, 0, -10, -6)
+        painter.drawLine(rect.bottomLeft(), rect.bottomRight())
+        painter.restore()
 
 
 class JobTableModel(QAbstractTableModel):
@@ -91,6 +119,10 @@ class JobTableModel(QAbstractTableModel):
                     Qt.CheckState.Checked if job.include else Qt.CheckState.Unchecked
                 )
             return None
+        if role == Qt.ItemDataRole.ForegroundRole and column == COL_FOLDER:
+            return QBrush(QColor(active_colors()["muted"]))
+        if role == Qt.ItemDataRole.ToolTipRole and column == COL_LABEL:
+            return "Click to edit the cover title"
         if role not in (
             Qt.ItemDataRole.DisplayRole,
             Qt.ItemDataRole.EditRole,
@@ -105,7 +137,7 @@ class JobTableModel(QAbstractTableModel):
             path = str(job.source.parent)
             if role == Qt.ItemDataRole.ToolTipRole:
                 return path
-            return truncate_middle(path, 48)
+            return truncate_middle(path, 28)
         return None
 
     def setData(  # noqa: N802
@@ -166,6 +198,13 @@ class JobTableModel(QAbstractTableModel):
             self.endRemoveRows()
         self.jobs_changed.emit()
 
+    def refresh_theme(self) -> None:
+        if not self._jobs:
+            return
+        top = self.index(0, 0)
+        bottom = self.index(len(self._jobs) - 1, self.columnCount() - 1)
+        self.dataChanged.emit(top, bottom, [Qt.ItemDataRole.ForegroundRole])
+
 
 class JobTableWidget(QWidget):
     """Empty state or editable job table."""
@@ -186,7 +225,10 @@ class JobTableWidget(QWidget):
         layout.addWidget(self.stack)
 
         empty = QWidget()
+        empty.setObjectName("dropWell")
         empty_layout = QVBoxLayout(empty)
+        empty_layout.setContentsMargins(28, 28, 28, 28)
+        empty_layout.setSpacing(10)
         empty_layout.addStretch(1)
         title = QLabel("No PDFs yet")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -198,14 +240,16 @@ class JobTableWidget(QWidget):
         self._blurb = QLabel(empty_blurb)
         self._blurb.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._blurb.setWordWrap(True)
+        self._blurb.setProperty("role", "muted")
         empty_layout.addWidget(self._blurb)
         btn_row = QWidget()
-        from PySide6.QtWidgets import QHBoxLayout
-
         btn_layout = QHBoxLayout(btn_row)
+        btn_layout.setContentsMargins(0, 8, 0, 0)
         btn_layout.addStretch(1)
         open_btn = QPushButton("Open a folder of PDFs")
         add_btn = QPushButton("Choose PDF files")
+        set_button_role(open_btn, "primary")
+        set_button_role(add_btn, "secondary")
         open_btn.clicked.connect(self.open_folder_requested)
         add_btn.clicked.connect(self.add_pdfs_requested)
         btn_layout.addWidget(open_btn)
@@ -220,12 +264,20 @@ class JobTableWidget(QWidget):
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
+        self.table.verticalHeader().setDefaultSectionSize(TABLE_ROW_HEIGHT)
+        self.table.verticalHeader().setMinimumSectionSize(28)
         self.table.setShowGrid(False)
+        self.table.setMouseTracking(True)
+        self.table.viewport().setMouseTracking(True)
+        self.table.setItemDelegateForColumn(COL_LABEL, CoverTitleDelegate(self.table))
         header = self.table.horizontalHeader()
+        header.setHighlightSections(False)
+        header.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         header.setSectionResizeMode(COL_INCLUDE, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(COL_FILE, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(COL_LABEL, QHeaderView.ResizeMode.Stretch)
-        header.setSectionResizeMode(COL_FOLDER, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(COL_FOLDER, QHeaderView.ResizeMode.Interactive)
+        self.table.setColumnWidth(COL_FOLDER, 148)
         self.table.selectionModel().selectionChanged.connect(
             lambda *_: self.selection_changed.emit()
         )
@@ -234,9 +286,19 @@ class JobTableWidget(QWidget):
         self.stack.addWidget(empty)
         self.stack.addWidget(self.table)
         self._show_empty(True)
+        self.refresh_theme()
 
     def set_empty_blurb(self, text: str) -> None:
         self._blurb.setText(text)
+
+    def refresh_theme(self) -> None:
+        self.model.refresh_theme()
+        colors = active_colors()
+        palette = self.table.palette()
+        palette.setColor(QPalette.ColorRole.Highlight, QColor(colors["selection"]))
+        palette.setColor(QPalette.ColorRole.HighlightedText, QColor(colors["text"]))
+        self.table.setPalette(palette)
+        self.table.viewport().update()
 
     @property
     def jobs(self) -> list[JobItem]:

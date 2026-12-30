@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from coversheets import OUTPUT_PREFIX, __author__, __version__
+from coversheets import OUTPUT_PREFIX, __version__
 from coversheets.bundled_tools import configure_bundled_tools
 from coversheets.gui.copy import (
     STEP_LABELS,
@@ -43,12 +43,16 @@ from coversheets.gui.preview import CoverPreview
 from coversheets.gui.theme import (
     APPEARANCE_MODES,
     DEFAULT_WINDOW_GEOMETRY,
+    LAYOUT_SPACING,
     MIN_WINDOW_HEIGHT,
     MIN_WINDOW_WIDTH,
+    WINDOW_MARGIN,
     apply_appearance,
     format_window_geometry,
     normalize_appearance_mode,
     parse_window_geometry,
+    refresh_style,
+    set_button_role,
 )
 from coversheets.gui.welcome import WelcomeDialog
 from coversheets.options import ProcessOptions
@@ -89,6 +93,7 @@ class CoverSheetsApp(QMainWindow):
         self._run_output_dir: Path | None = None
         self._run_jobs: list[JobItem] = []
         self._toolbar_buttons: list[QPushButton] = []
+        self._list_action_buttons: list[QPushButton] = []
 
         width, height, x, y = parse_window_geometry(
             self._prefs.window_geometry or DEFAULT_WINDOW_GEOMETRY
@@ -123,24 +128,33 @@ class CoverSheetsApp(QMainWindow):
         central = QWidget()
         self.setCentralWidget(central)
         root = QVBoxLayout(central)
+        root.setContentsMargins(WINDOW_MARGIN, WINDOW_MARGIN, WINDOW_MARGIN, WINDOW_MARGIN)
+        root.setSpacing(LAYOUT_SPACING)
 
         top = QHBoxLayout()
+        top.setSpacing(8)
         self._step_labels: list[QLabel] = []
+        self._step_arrows: list[QLabel] = []
         for i, text in enumerate(STEP_LABELS):
             lbl = QLabel(text)
-            font = lbl.font()
-            font.setBold(True)
-            lbl.setFont(font)
+            lbl.setProperty("role", "step")
+            lbl.setProperty("state", "later")
             top.addWidget(lbl)
             self._step_labels.append(lbl)
             if i < len(STEP_LABELS) - 1:
-                top.addWidget(QLabel("→"))
+                arrow = QLabel("→")
+                arrow.setProperty("role", "stepArrow")
+                top.addWidget(arrow)
+                self._step_arrows.append(arrow)
         top.addStretch(1)
         self._help_btn = QPushButton("?")
+        set_button_role(self._help_btn, "help")
         self._help_btn.setFixedWidth(32)
         self._help_btn.clicked.connect(self._show_welcome)
         top.addWidget(self._help_btn)
-        top.addWidget(QLabel("Theme"))
+        theme_label = QLabel("Theme")
+        theme_label.setProperty("role", "muted")
+        top.addWidget(theme_label)
         self.appearance_menu = QComboBox()
         self.appearance_menu.addItems(list(APPEARANCE_MODES))
         self.appearance_menu.setCurrentText(
@@ -151,9 +165,18 @@ class CoverSheetsApp(QMainWindow):
         root.addLayout(top)
 
         toolbar = QHBoxLayout()
+        toolbar.setSpacing(8)
         for text, cmd in (
             ("Open folder…", self._on_open_folder),
             ("Add PDFs…", self._on_add_pdfs),
+        ):
+            btn = QPushButton(text)
+            set_button_role(btn, "toolbar")
+            btn.clicked.connect(cmd)
+            toolbar.addWidget(btn)
+            self._toolbar_buttons.append(btn)
+        toolbar.addSpacing(16)
+        for text, cmd in (
             ("Remove selected", self._on_remove),
             ("Clear list", self._on_remove_all),
             ("Reset titles", self._on_reset_labels),
@@ -161,9 +184,11 @@ class CoverSheetsApp(QMainWindow):
             ("Exclude all", self._on_exclude_all),
         ):
             btn = QPushButton(text)
+            set_button_role(btn, "toolbar")
             btn.clicked.connect(cmd)
             toolbar.addWidget(btn)
             self._toolbar_buttons.append(btn)
+            self._list_action_buttons.append(btn)
         toolbar.addStretch(1)
         root.addLayout(toolbar)
 
@@ -190,21 +215,24 @@ class CoverSheetsApp(QMainWindow):
 
         bottom = QHBoxLayout()
         self.status_label = QLabel(status_for_jobs(0, 0))
+        self.status_label.setProperty("role", "muted")
         bottom.addWidget(self.status_label, 1)
         self.generate_btn = QPushButton("Generate cover sheets")
+        set_button_role(self.generate_btn, "primary")
         self.generate_btn.setDefault(True)
+        self.generate_btn.setAutoDefault(True)
         self.generate_btn.clicked.connect(self._on_generate)
         bottom.addWidget(self.generate_btn)
         root.addLayout(bottom)
 
-        footer = QLabel(f"{__author__} · v{__version__}")
-        footer.setAlignment(Qt.AlignmentFlag.AlignRight)
-        root.addWidget(footer)
-
         status = QStatusBar()
         status.hide()
         self.setStatusBar(status)
+        self._sync_list_actions()
+        self.preview.set_list_empty(True)
+        self.job_table.refresh_theme()
         self._update_steps()
+        QTimer.singleShot(0, self.generate_btn.setFocus)
 
     def _dialog_initial_dir(self) -> str | None:
         path = self._prefs.resolved_file_dialog_dir()
@@ -258,7 +286,19 @@ class CoverSheetsApp(QMainWindow):
 
     def _on_appearance_change(self, mode: str) -> None:
         apply_appearance(mode)
+        self._refresh_theme_widgets()
         self._save_preferences()
+
+    def _refresh_theme_widgets(self) -> None:
+        self._update_steps()
+        self.job_table.refresh_theme()
+        self.preview.refresh_theme()
+        for widget in (
+            self.generate_btn,
+            self._help_btn,
+            *self._toolbar_buttons,
+        ):
+            refresh_style(widget)
 
     def _on_options_changed(self) -> None:
         self._update_steps()
@@ -284,13 +324,14 @@ class CoverSheetsApp(QMainWindow):
         else:
             active = 2
         for i, lbl in enumerate(self._step_labels):
-            font = lbl.font()
-            font.setBold(i <= active)
-            lbl.setFont(font)
             if i == active:
-                lbl.setStyleSheet("color: #2f6fed;")
+                state = "current"
+            elif i < active:
+                state = "done"
             else:
-                lbl.setStyleSheet("")
+                state = "later"
+            lbl.setProperty("state", state)
+            refresh_style(lbl)
 
     def _on_selection_changed(self) -> None:
         jobs = self.job_table.jobs
@@ -302,8 +343,9 @@ class CoverSheetsApp(QMainWindow):
         )
         if idx is None:
             if not jobs:
-                self.preview.clear()
+                self.preview.set_list_empty(True)
             else:
+                self.preview.set_list_empty(False)
                 self.preview.clear("Select a file to preview its cover.")
             return
         job = jobs[idx]
@@ -313,8 +355,16 @@ class CoverSheetsApp(QMainWindow):
         jobs = self.job_table.jobs
         included = sum(1 for j in jobs if j.include)
         self.status_label.setText(status_for_jobs(len(jobs), included))
+        self._sync_list_actions()
+        self.preview.set_list_empty(not jobs)
         self._update_steps()
         self._on_selection_changed()
+
+    def _sync_list_actions(self) -> None:
+        has_jobs = bool(self.job_table.jobs)
+        for btn in self._list_action_buttons:
+            btn.setVisible(has_jobs)
+            btn.setEnabled(has_jobs and not self._busy)
 
     def _on_select_all(self) -> None:
         focus = QApplication.focusWidget()
@@ -600,6 +650,7 @@ class CoverSheetsApp(QMainWindow):
         self.generate_btn.setEnabled(not busy)
         for btn in self._toolbar_buttons:
             btn.setEnabled(not busy)
+        self._sync_list_actions()
         self.appearance_menu.setEnabled(not busy)
         self._help_btn.setEnabled(not busy)
         self.options.set_enabled_all(not busy)
