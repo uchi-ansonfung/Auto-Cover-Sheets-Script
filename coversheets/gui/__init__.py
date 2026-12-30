@@ -1,9 +1,9 @@
-"""GUI package: CustomTkinter list UI for exhibit cover sheets.
+"""GUI package: Qt list UI for exhibit cover sheets.
 
-Heavy Toolkit imports (CustomTkinter / Tk) load only when you import
+Heavy toolkit imports (PySide6) load only when you import
 ``coversheets.gui.app`` or call :func:`run_app`, so pure helpers under
 ``coversheets.gui.copy`` and ``coversheets.gui.dnd`` stay testable without a
-display / ``_tkinter``.
+display.
 """
 
 from __future__ import annotations

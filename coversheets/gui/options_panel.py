@@ -1,13 +1,25 @@
-"""Legal-workflow options, advanced accordion, presets, and output mode."""
+"""Legal-workflow options, advanced section, presets, and output mode."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
 
-import customtkinter as ctk
-from tkinter import filedialog
+from PySide6.QtCore import QPoint, QRect, QSize, Qt
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QLayout,
+    QLineEdit,
+    QPushButton,
+    QRadioButton,
+    QSizePolicy,
+    QVBoxLayout,
+    QWidget,
+)
 
 from coversheets.cover import DEFAULT_VERTICAL_POSITION, normalize_vertical_position
 from coversheets.gui.copy import (
@@ -17,80 +29,268 @@ from coversheets.gui.copy import (
     ocr_unavailable_message,
     output_example,
 )
+from coversheets.gui.theme import set_button_role
 from coversheets.pdf_ops import linearize_available, ocr_available
 from coversheets.prefs import AppPreferences
 
 
-class OptionsPanel(ctk.CTkFrame):
-    """
-    Front-and-center legal options + collapsed Advanced.
-
-    Exposes BooleanVars / StringVars the app can read when generating.
-    """
+class FlowLayout(QLayout):
+    """Left-to-right layout that wraps onto the next row when needed."""
 
     def __init__(
         self,
-        master: ctk.CTkBaseClass,
+        parent: QWidget | None = None,
+        *,
+        margin: int = 0,
+        hspacing: int = 12,
+        vspacing: int = 6,
+    ) -> None:
+        super().__init__(parent)
+        self._items: list = []
+        self._hspacing = hspacing
+        self._vspacing = vspacing
+        self.setContentsMargins(margin, margin, margin, margin)
+
+    def addItem(self, item) -> None:  # noqa: N802
+        self._items.append(item)
+
+    def count(self) -> int:
+        return len(self._items)
+
+    def itemAt(self, index: int):  # noqa: N802
+        if 0 <= index < len(self._items):
+            return self._items[index]
+        return None
+
+    def takeAt(self, index: int):  # noqa: N802
+        if 0 <= index < len(self._items):
+            return self._items.pop(index)
+        return None
+
+    def expandingDirections(self) -> Qt.Orientation:  # noqa: N802
+        return Qt.Orientation(0)
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802
+        return True
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802
+        return self._do_layout(QRect(0, 0, width, 0), test_only=True)
+
+    def setGeometry(self, rect: QRect) -> None:  # noqa: N802
+        super().setGeometry(rect)
+        self._do_layout(rect, test_only=False)
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        return self.minimumSize()
+
+    def minimumSize(self) -> QSize:  # noqa: N802
+        size = QSize()
+        for item in self._items:
+            size = size.expandedTo(item.minimumSize())
+        left, top, right, bottom = self.getContentsMargins()
+        size += QSize(left + right, top + bottom)
+        return size
+
+    def _do_layout(self, rect: QRect, *, test_only: bool) -> int:
+        left, top, right, bottom = self.getContentsMargins()
+        effective = rect.adjusted(left, top, -right, -bottom)
+        x = effective.x()
+        y = effective.y()
+        line_height = 0
+        for item in self._items:
+            hint = item.sizeHint()
+            next_x = x + hint.width() + self._hspacing
+            if next_x - self._hspacing > effective.right() and line_height > 0:
+                x = effective.x()
+                y = y + line_height + self._vspacing
+                next_x = x + hint.width() + self._hspacing
+                line_height = 0
+            if not test_only:
+                item.setGeometry(QRect(QPoint(x, y), hint))
+            x = next_x
+            line_height = max(line_height, hint.height())
+        return y + line_height - rect.y() + bottom
+
+
+def _section_label(text: str) -> QLabel:
+    label = QLabel(text)
+    label.setProperty("role", "section")
+    return label
+
+
+class OptionsPanel(QWidget):
+    """Front-and-center legal options plus collapsed More options."""
+
+    def __init__(
+        self,
         prefs: AppPreferences,
         *,
         on_change: Callable[[], None] | None = None,
         dialog_initial_dir: Callable[[], str | None] | None = None,
+        parent: QWidget | None = None,
     ) -> None:
-        super().__init__(master)
+        super().__init__(parent)
         self._on_change = on_change
         self._dialog_initial_dir = dialog_initial_dir
         self._suppress_preset = False
-
-        self.output_mode_var = ctk.StringVar(value=prefs.output_mode or "beside")
-        self.output_dir_var = ctk.StringVar(value=prefs.output_dir or "")
-        self.compress_var = ctk.BooleanVar(value=prefs.compress)
-        self.force_var = ctk.BooleanVar(value=prefs.force)
-        self.rename_to_label_var = ctk.BooleanVar(value=prefs.rename_to_label)
-        self.strip_metadata_var = ctk.BooleanVar(value=prefs.strip_metadata)
-        self.optimize_var = ctk.BooleanVar(value=prefs.optimize)
-        self.linearize_var = ctk.BooleanVar(value=prefs.linearize)
-        self.ocr_var = ctk.BooleanVar(value=prefs.ocr)
-        self.ocr_language_var = ctk.StringVar(value=prefs.ocr_language or "eng")
-        self.open_when_done_var = ctk.BooleanVar(value=prefs.open_when_done)
-        position_id = normalize_vertical_position(prefs.vertical_position)
-        self.vertical_position_var = ctk.StringVar(
-            value=VERTICAL_POSITION_LABELS.get(
-                position_id, VERTICAL_POSITION_LABELS[DEFAULT_VERTICAL_POSITION]
-            )
-        )
-        self.preset_var = ctk.StringVar(
-            value=PRESET_LABELS.get(prefs.preset, PRESET_LABELS["recommended"])
-        )
         self._advanced_open = bool(prefs.advanced_expanded)
-        self.example_var = ctk.StringVar(value="")
 
-        self._build()
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(10)
+
+        save_group = QVBoxLayout()
+        save_group.setSpacing(6)
+        top = QHBoxLayout()
+        top.setSpacing(8)
+        top.addWidget(_section_label("Preset"))
+        self.preset_menu = QComboBox()
+        self.preset_menu.addItems(list(PRESET_LABELS.values()))
+        self.preset_menu.setCurrentText(
+            PRESET_LABELS.get(prefs.preset, PRESET_LABELS["recommended"])
+        )
+        self.preset_menu.currentTextChanged.connect(self._on_preset_chosen)
+        top.addWidget(self.preset_menu)
+        top.addSpacing(12)
+        top.addWidget(_section_label("Save results"))
+        self.beside_radio = QRadioButton("Next to each original")
+        self.folder_radio = QRadioButton("One folder…")
+        if (prefs.output_mode or "beside") == "folder":
+            self.folder_radio.setChecked(True)
+        else:
+            self.beside_radio.setChecked(True)
+        self.beside_radio.toggled.connect(self._on_output_mode)
+        top.addWidget(self.beside_radio)
+        top.addWidget(self.folder_radio)
+        top.addStretch(1)
+        save_group.addLayout(top)
+
+        self._out_row = QWidget()
+        out_layout = QHBoxLayout(self._out_row)
+        out_layout.setContentsMargins(0, 0, 0, 0)
+        self.output_entry = QLineEdit(prefs.output_dir or "")
+        self.output_entry.textChanged.connect(self._on_field_change)
+        self.browse_btn = QPushButton("Choose folder…")
+        set_button_role(self.browse_btn, "secondary")
+        self.browse_btn.clicked.connect(self._on_browse_output)
+        out_layout.addWidget(self.output_entry, 1)
+        out_layout.addWidget(self.browse_btn)
+        save_group.addWidget(self._out_row)
+
+        self.example_label = QLabel("")
+        self.example_label.setWordWrap(True)
+        self.example_label.setProperty("role", "example")
+        save_group.addWidget(self.example_label)
+        layout.addLayout(save_group)
+
+        pos_group = QHBoxLayout()
+        pos_group.setSpacing(8)
+        pos_group.addWidget(_section_label("Title position"))
+        self.center_pos_radio = QRadioButton(VERTICAL_POSITION_LABELS["center"])
+        self.top_third_pos_radio = QRadioButton(VERTICAL_POSITION_LABELS["top_third"])
+        position_id = normalize_vertical_position(prefs.vertical_position)
+        if position_id == "top_third":
+            self.top_third_pos_radio.setChecked(True)
+        else:
+            self.center_pos_radio.setChecked(True)
+        self.center_pos_radio.toggled.connect(self._on_vertical_position)
+        pos_group.addWidget(self.center_pos_radio)
+        pos_group.addWidget(self.top_third_pos_radio)
+        pos_group.addStretch(1)
+        layout.addLayout(pos_group)
+
+        legal_host = QWidget()
+        legal_policy = legal_host.sizePolicy()
+        legal_policy.setHeightForWidth(True)
+        legal_host.setSizePolicy(legal_policy)
+        legal = FlowLayout(legal_host, hspacing=16, vspacing=6)
+        self.strip_cb = QCheckBox("Remove hidden document info")
+        self.strip_cb.setChecked(prefs.strip_metadata)
+        self.ocr_cb = QCheckBox("Make text searchable (OCR)")
+        self.ocr_cb.setChecked(prefs.ocr)
+        self.force_cb = QCheckBox("Replace existing +files")
+        self.force_cb.setChecked(prefs.force)
+        self.open_cb = QCheckBox("Open folder when finished")
+        self.open_cb.setChecked(prefs.open_when_done)
+        for cb in (self.strip_cb, self.ocr_cb, self.force_cb, self.open_cb):
+            cb.toggled.connect(self._on_toggle)
+            legal.addWidget(cb)
+        layout.addWidget(legal_host)
+
+        self._ocr_hint = QLabel("")
+        self._ocr_hint.setWordWrap(True)
+        self._ocr_hint.setProperty("role", "muted")
+        layout.addWidget(self._ocr_hint)
+
+        self._adv_toggle = QPushButton(self._advanced_button_text())
+        set_button_role(self._adv_toggle, "disclosure")
+        self._adv_toggle.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._adv_toggle.setFlat(True)
+        self._adv_toggle.clicked.connect(self._toggle_advanced)
+        toggle_row = QHBoxLayout()
+        toggle_row.setContentsMargins(0, 0, 0, 0)
+        toggle_row.addWidget(self._adv_toggle, 0, Qt.AlignmentFlag.AlignLeft)
+        toggle_row.addStretch(1)
+        layout.addLayout(toggle_row)
+
+        self._adv_body = QWidget()
+        adv_layout = QVBoxLayout(self._adv_body)
+        adv_layout.setContentsMargins(16, 4, 0, 0)
+        adv_layout.setSpacing(8)
+        adv_host = QWidget()
+        adv_policy = adv_host.sizePolicy()
+        adv_policy.setHeightForWidth(True)
+        adv_host.setSizePolicy(adv_policy)
+        adv_flow = FlowLayout(adv_host, hspacing=16, vspacing=6)
+        self.compress_cb = QCheckBox("Compress PDF data")
+        self.compress_cb.setChecked(prefs.compress)
+        self.optimize_cb = QCheckBox("Shrink duplicate PDF data")
+        self.optimize_cb.setChecked(prefs.optimize)
+        self.linearize_cb = QCheckBox("Faster web viewing")
+        self.linearize_cb.setChecked(prefs.linearize)
+        self.rename_cb = QCheckBox("Name output file after cover title")
+        self.rename_cb.setChecked(prefs.rename_to_label)
+        for cb in (self.compress_cb, self.optimize_cb, self.linearize_cb, self.rename_cb):
+            cb.toggled.connect(self._on_toggle)
+            adv_flow.addWidget(cb)
+        adv_layout.addWidget(adv_host)
+        lang_row = QHBoxLayout()
+        lang_row.addWidget(QLabel("OCR language:"))
+        self.ocr_lang_entry = QLineEdit(prefs.ocr_language or "eng")
+        self.ocr_lang_entry.setMaximumWidth(80)
+        self.ocr_lang_entry.textChanged.connect(self._on_field_change)
+        lang_row.addWidget(self.ocr_lang_entry)
+        hint = QLabel("Usually eng for English")
+        hint.setProperty("role", "muted")
+        lang_row.addWidget(hint)
+        lang_row.addStretch(1)
+        adv_layout.addLayout(lang_row)
+        layout.addWidget(self._adv_body)
+        self._adv_body.setVisible(self._advanced_open)
+
         self._sync_output_widgets()
         self._update_example()
         self._apply_capability_states()
 
-    # --- public API ------------------------------------------------------
-
     def collect_into_prefs(self, base: AppPreferences) -> AppPreferences:
-        """Return a copy of *base* with option fields from this panel."""
-        preset_id = self._preset_id_from_label(self.preset_var.get())
+        preset_id = self._preset_id_from_label(self.preset_menu.currentText())
         return AppPreferences(
             version=base.version,
             last_folder=base.last_folder,
             last_file_dialog_dir=base.last_file_dialog_dir,
-            output_dir=self.output_dir_var.get().strip(),
-            output_mode=self.output_mode_var.get().strip() or "beside",
+            output_dir=self.output_entry.text().strip(),
+            output_mode="folder" if self.folder_radio.isChecked() else "beside",
             window_geometry=base.window_geometry,
             appearance_mode=base.appearance_mode,
-            compress=self.compress_var.get(),
-            force=self.force_var.get(),
-            rename_to_label=self.rename_to_label_var.get(),
-            strip_metadata=self.strip_metadata_var.get(),
-            optimize=self.optimize_var.get(),
-            linearize=self.linearize_var.get(),
-            ocr=self.ocr_var.get(),
-            ocr_language=self.ocr_language_var.get().strip() or "eng",
-            open_when_done=self.open_when_done_var.get(),
+            compress=self.compress_cb.isChecked(),
+            force=self.force_cb.isChecked(),
+            rename_to_label=self.rename_cb.isChecked(),
+            strip_metadata=self.strip_cb.isChecked(),
+            optimize=self.optimize_cb.isChecked(),
+            linearize=self.linearize_cb.isChecked(),
+            ocr=self.ocr_cb.isChecked(),
+            ocr_language=self.ocr_lang_entry.text().strip() or "eng",
+            open_when_done=self.open_cb.isChecked(),
             vertical_position=self.vertical_position_id(),
             show_welcome=base.show_welcome,
             advanced_expanded=self._advanced_open,
@@ -98,17 +298,17 @@ class OptionsPanel(ctk.CTkFrame):
         )
 
     def vertical_position_id(self) -> str:
-        """Return canonical vertical_position id from the UI label."""
-        label = self.vertical_position_var.get()
-        for key, value in VERTICAL_POSITION_LABELS.items():
-            if value == label:
-                return key
+        if self.top_third_pos_radio.isChecked():
+            return "top_third"
         return DEFAULT_VERTICAL_POSITION
 
+    def output_mode(self) -> str:
+        return "folder" if self.folder_radio.isChecked() else "beside"
+
     def resolved_output_dir(self) -> Path | None:
-        if self.output_mode_var.get() != "folder":
+        if not self.folder_radio.isChecked():
             return None
-        raw = self.output_dir_var.get().strip()
+        raw = self.output_entry.text().strip()
         if not raw:
             return None
         path = Path(raw).expanduser()
@@ -117,273 +317,90 @@ class OptionsPanel(ctk.CTkFrame):
         except OSError:
             return path
 
+    def set_output_dir(self, path: str) -> None:
+        self.output_entry.setText(path)
+
     def mark_custom_if_needed(self) -> None:
         if self._suppress_preset:
             return
         label = PRESET_LABELS["custom"]
-        if self.preset_var.get() != label:
-            self.preset_var.set(label)
-
-    # --- build -----------------------------------------------------------
-
-    def _build(self) -> None:
-        pad_x, pad_y = 10, 6
-
-        # Preset + output
-        top = ctk.CTkFrame(self, fg_color="transparent")
-        top.pack(fill="x", padx=pad_x, pady=(pad_y, 2))
-        self._preset_row = top
-        self._pad_x = pad_x
-
-        ctk.CTkLabel(top, text="Preset", font=ctk.CTkFont(weight="bold")).pack(
-            side="left"
-        )
-        self.preset_menu = ctk.CTkOptionMenu(
-            top,
-            values=list(PRESET_LABELS.values()),
-            variable=self.preset_var,
-            width=220,
-            command=self._on_preset_chosen,
-        )
-        self.preset_menu.pack(side="left", padx=(8, 16))
-
-        ctk.CTkLabel(top, text="Save results", font=ctk.CTkFont(weight="bold")).pack(
-            side="left"
-        )
-        self.beside_radio = ctk.CTkRadioButton(
-            top,
-            text="Next to each original",
-            variable=self.output_mode_var,
-            value="beside",
-            command=self._on_output_mode,
-        )
-        self.beside_radio.pack(side="left", padx=(8, 8))
-        self.folder_radio = ctk.CTkRadioButton(
-            top,
-            text="One folder…",
-            variable=self.output_mode_var,
-            value="folder",
-            command=self._on_output_mode,
-        )
-        self.folder_radio.pack(side="left", padx=(0, 8))
-
-        out_row = ctk.CTkFrame(self, fg_color="transparent")
-        self._out_row = out_row
-        self.output_entry = ctk.CTkEntry(out_row, textvariable=self.output_dir_var)
-        self.output_entry.pack(side="left", fill="x", expand=True, padx=(0, 8))
-        self.browse_btn = ctk.CTkButton(
-            out_row, text="Choose folder…", width=120, command=self._on_browse_output
-        )
-        self.browse_btn.pack(side="left")
-        self.output_dir_var.trace_add("write", lambda *_: self._on_field_change())
-
-        self._example_label = ctk.CTkLabel(
-            self,
-            textvariable=self.example_var,
-            text_color=("gray40", "gray60"),
-            anchor="w",
-            justify="left",
-        )
-        self._example_label.pack(fill="x", padx=pad_x, pady=(0, pad_y))
-
-        # Title vertical position (layout)
-        pos_row = ctk.CTkFrame(self, fg_color="transparent")
-        pos_row.pack(fill="x", padx=pad_x, pady=(0, 4))
-        ctk.CTkLabel(
-            pos_row, text="Title position", font=ctk.CTkFont(weight="bold")
-        ).pack(side="left")
-        self.center_pos_radio = ctk.CTkRadioButton(
-            pos_row,
-            text=VERTICAL_POSITION_LABELS["center"],
-            variable=self.vertical_position_var,
-            value=VERTICAL_POSITION_LABELS["center"],
-            command=self._on_vertical_position,
-        )
-        self.center_pos_radio.pack(side="left", padx=(8, 8))
-        self.top_third_pos_radio = ctk.CTkRadioButton(
-            pos_row,
-            text=VERTICAL_POSITION_LABELS["top_third"],
-            variable=self.vertical_position_var,
-            value=VERTICAL_POSITION_LABELS["top_third"],
-            command=self._on_vertical_position,
-        )
-        self.top_third_pos_radio.pack(side="left", padx=(0, 8))
-
-        # Legal options
-        legal = ctk.CTkFrame(self, fg_color="transparent")
-        legal.pack(fill="x", padx=pad_x, pady=(0, 4))
-        self._legal_row = legal
-        self._legal_cbs: list[ctk.CTkCheckBox] = []
-        for text, var, key in (
-            ("Remove hidden document info", self.strip_metadata_var, "strip"),
-            ("Make text searchable (OCR)", self.ocr_var, "ocr"),
-            ("Replace existing +files", self.force_var, "force"),
-            ("Open folder when finished", self.open_when_done_var, "open"),
-        ):
-            cb = ctk.CTkCheckBox(
-                legal,
-                text=text,
-                variable=var,
-                command=self._on_toggle,
-            )
-            cb.pack(side="left", padx=(0, 14))
-            self._legal_cbs.append(cb)
-            if key == "ocr":
-                self._ocr_cb = cb
-
-        self._ocr_hint = ctk.CTkLabel(
-            self,
-            text="",
-            text_color=("gray40", "gray60"),
-            anchor="w",
-            font=ctk.CTkFont(size=12),
-        )
-        self._ocr_hint_pad = pad_x
-
-        # Advanced accordion
-        adv_header = ctk.CTkFrame(self, fg_color="transparent")
-        adv_header.pack(fill="x", padx=pad_x, pady=(2, 0))
-        self._adv_toggle = ctk.CTkButton(
-            adv_header,
-            text=self._advanced_button_text(),
-            width=160,
-            fg_color="transparent",
-            border_width=1,
-            text_color=("gray20", "gray80"),
-            command=self._toggle_advanced,
-        )
-        self._adv_toggle.pack(side="left")
-
-        self._adv_body = ctk.CTkFrame(self)
-        row1 = ctk.CTkFrame(self._adv_body, fg_color="transparent")
-        row1.pack(fill="x", padx=10, pady=(8, 4))
-        for text, var in (
-            ("Compress PDF data", self.compress_var),
-            ("Shrink duplicate PDF data", self.optimize_var),
-            ("Faster web viewing", self.linearize_var),
-            ("Name output file after cover title", self.rename_to_label_var),
-        ):
-            cb = ctk.CTkCheckBox(
-                row1, text=text, variable=var, command=self._on_toggle
-            )
-            cb.pack(side="left", padx=(0, 12))
-            if "web viewing" in text:
-                self._linearize_cb = cb
-
-        row2 = ctk.CTkFrame(self._adv_body, fg_color="transparent")
-        row2.pack(fill="x", padx=10, pady=(0, 8))
-        ctk.CTkLabel(row2, text="OCR language:").pack(side="left")
-        self._ocr_lang_entry = ctk.CTkEntry(
-            row2, textvariable=self.ocr_language_var, width=80
-        )
-        self._ocr_lang_entry.pack(side="left", padx=(6, 8))
-        ctk.CTkLabel(
-            row2,
-            text="Usually eng for English",
-            text_color=("gray40", "gray60"),
-        ).pack(side="left")
-        self.ocr_language_var.trace_add("write", lambda *_: self._on_field_change())
-        self.rename_to_label_var.trace_add(
-            "write", lambda *_: self._update_example()
-        )
-
-        if self._advanced_open:
-            self._adv_body.pack(fill="x", padx=pad_x, pady=(4, pad_y))
+        if self.preset_menu.currentText() != label:
+            self.preset_menu.setCurrentText(label)
 
     def _advanced_button_text(self) -> str:
         return "▾ More options" if self._advanced_open else "▸ More options"
 
     def _toggle_advanced(self) -> None:
         self._advanced_open = not self._advanced_open
-        self._adv_toggle.configure(text=self._advanced_button_text())
-        if self._advanced_open:
-            self._adv_body.pack(fill="x", padx=10, pady=(4, 6))
-        else:
-            self._adv_body.pack_forget()
+        self._adv_toggle.setText(self._advanced_button_text())
+        self._adv_body.setVisible(self._advanced_open)
         self._notify()
 
     def _apply_capability_states(self) -> None:
         if ocr_available():
-            self._ocr_cb.configure(state="normal")
-            self._ocr_hint.configure(text="")
-            self._ocr_hint.pack_forget()
+            self.ocr_cb.setEnabled(True)
+            self._ocr_hint.setText("")
+            self._ocr_hint.hide()
         else:
-            self.ocr_var.set(False)
-            self._ocr_cb.configure(state="disabled")
-            self._ocr_hint.configure(
-                text="Searchable text isn’t available in this install "
+            self.ocr_cb.setChecked(False)
+            self.ocr_cb.setEnabled(False)
+            self._ocr_hint.setText(
+                "Searchable text isn’t available in this install "
                 "(use the Windows full setup package)."
             )
-            self._ocr_hint.pack(
-                fill="x",
-                padx=self._ocr_hint_pad,
-                pady=(0, 4),
-                after=self._legal_row,
-            )
+            self._ocr_hint.show()
         if linearize_available():
-            self._linearize_cb.configure(state="normal")
+            self.linearize_cb.setEnabled(True)
         else:
-            self.linearize_var.set(False)
-            self._linearize_cb.configure(state="disabled")
+            self.linearize_cb.setChecked(False)
+            self.linearize_cb.setEnabled(False)
 
     def _sync_output_widgets(self) -> None:
-        folder_mode = self.output_mode_var.get() == "folder"
-        state = "normal" if folder_mode else "disabled"
-        self.output_entry.configure(state=state)
-        self.browse_btn.configure(state=state)
-        if folder_mode:
-            self._out_row.pack(
-                fill="x",
-                padx=self._pad_x,
-                pady=(0, 2),
-                after=self._preset_row,
-            )
-        else:
-            self._out_row.pack_forget()
+        folder_mode = self.folder_radio.isChecked()
+        self._out_row.setVisible(folder_mode)
+        self.output_entry.setEnabled(folder_mode)
+        self.browse_btn.setEnabled(folder_mode)
 
     def _update_example(self) -> None:
-        self.example_var.set(
+        self.example_label.setText(
             output_example(
-                mode=self.output_mode_var.get(),
-                folder=self.output_dir_var.get().strip() or None,
-                rename_to_label=self.rename_to_label_var.get(),
+                mode=self.output_mode(),
+                folder=self.output_entry.text().strip() or None,
+                rename_to_label=self.rename_cb.isChecked(),
             )
         )
 
-    def _on_output_mode(self) -> None:
+    def _on_output_mode(self, _checked: bool = False) -> None:
         self._sync_output_widgets()
         self._update_example()
         self.mark_custom_if_needed()
         self._notify()
 
-    def _on_vertical_position(self) -> None:
+    def _on_vertical_position(self, _checked: bool = False) -> None:
         self.mark_custom_if_needed()
         self._notify()
 
     def _on_browse_output(self) -> None:
-        kwargs: dict[str, Any] = {"title": "Choose a folder for finished PDFs"}
-        out = self.output_dir_var.get().strip()
-        if out and Path(out).expanduser().is_dir():
-            kwargs["initialdir"] = str(Path(out).expanduser())
-        elif self._dialog_initial_dir is not None:
-            initial = self._dialog_initial_dir()
-            if initial:
-                kwargs["initialdir"] = initial
-        path = filedialog.askdirectory(**kwargs)
+        initial = self.output_entry.text().strip()
+        if not initial and self._dialog_initial_dir is not None:
+            initial = self._dialog_initial_dir() or ""
+        path = QFileDialog.getExistingDirectory(
+            self, "Choose a folder for finished PDFs", initial
+        )
         if path:
-            self.output_mode_var.set("folder")
-            self.output_dir_var.set(path)
+            self.folder_radio.setChecked(True)
+            self.output_entry.setText(path)
             self._sync_output_widgets()
             self._update_example()
             self.mark_custom_if_needed()
             self._notify()
 
-    def _on_toggle(self) -> None:
+    def _on_toggle(self, _checked: bool = False) -> None:
         self.mark_custom_if_needed()
         self._update_example()
         self._notify()
 
-    def _on_field_change(self) -> None:
+    def _on_field_change(self, *_args: object) -> None:
         self.mark_custom_if_needed()
         self._update_example()
         self._notify()
@@ -401,23 +418,22 @@ class OptionsPanel(ctk.CTkFrame):
             return
         self._suppress_preset = True
         try:
-            # Shared baseline
-            self.compress_var.set(True)
-            self.optimize_var.set(True)
-            self.linearize_var.set(False)
-            self.rename_to_label_var.set(False)
-            self.strip_metadata_var.set(True)
-            self.force_var.set(False)
-            self.open_when_done_var.set(True)
-            self.ocr_language_var.set("eng")
+            self.compress_cb.setChecked(True)
+            self.optimize_cb.setChecked(True)
+            self.linearize_cb.setChecked(False)
+            self.rename_cb.setChecked(False)
+            self.strip_cb.setChecked(True)
+            self.force_cb.setChecked(False)
+            self.open_cb.setChecked(True)
+            self.ocr_lang_entry.setText("eng")
             if preset_id == "recommended":
-                self.ocr_var.set(False)
+                self.ocr_cb.setChecked(False)
             elif preset_id == "searchable":
                 if ocr_available():
-                    self.ocr_var.set(True)
+                    self.ocr_cb.setChecked(True)
                 else:
-                    self.ocr_var.set(False)
-                    self.preset_var.set(PRESET_LABELS["recommended"])
+                    self.ocr_cb.setChecked(False)
+                    self.preset_menu.setCurrentText(PRESET_LABELS["recommended"])
             self._apply_capability_states()
             self._update_example()
         finally:
@@ -429,11 +445,11 @@ class OptionsPanel(ctk.CTkFrame):
             self._on_change()
 
     def ensure_capabilities_or_warn(self) -> str | None:
-        """
-        Return an error message if the user asked for unavailable features.
-        """
-        if self.ocr_var.get() and not ocr_available():
+        if self.ocr_cb.isChecked() and not ocr_available():
             return ocr_unavailable_message()
-        if self.linearize_var.get() and not linearize_available():
+        if self.linearize_cb.isChecked() and not linearize_available():
             return linearize_unavailable_message()
         return None
+
+    def set_enabled_all(self, enabled: bool) -> None:
+        self.setEnabled(enabled)

@@ -1,7 +1,48 @@
 {
   "components": [
     {
-      "bom-ref": "Pygments==2.20.0",
+      "bom-ref": "PySide6_Essentials==6.12.1",
+      "description": "Python bindings for the Qt cross-platform application and UI framework (Essentials)",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://doc.qt.io/qtforpython"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tracker",
+          "type": "issue-tracker",
+          "url": "https://qt-project.atlassian.net/browse/PYSIDE"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://code.qt.io/cgit/pyside/pyside-setup.git/tree/doc/changelogs"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://code.qt.io/cgit/pyside/pyside-setup.git/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://pyside.org"
+        }
+      ],
+      "licenses": [
+        {
+          "acknowledgement": "declared",
+          "expression": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only"
+        }
+      ],
+      "name": "PySide6_Essentials",
+      "purl": "pkg:pypi/pyside6-essentials@6.12.1",
+      "type": "library",
+      "version": "6.12.1"
+    },
+    {
+      "bom-ref": "Pygments==2.21.1",
       "description": "Pygments is a syntax highlighting package written in Python.",
       "externalReferences": [
         {
@@ -39,9 +80,9 @@
         }
       ],
       "name": "Pygments",
-      "purl": "pkg:pypi/pygments@2.20.0",
+      "purl": "pkg:pypi/pygments@2.21.1",
       "type": "library",
-      "version": "2.20.0"
+      "version": "2.21.1"
     },
     {
       "bom-ref": "altgraph==0.17.5",
@@ -87,7 +128,7 @@
       "version": "0.17.5"
     },
     {
-      "bom-ref": "annotated-types==0.8.0",
+      "bom-ref": "annotated-types==0.9.0",
       "description": "Reusable constraint types to use with typing.Annotated",
       "externalReferences": [
         {
@@ -115,9 +156,9 @@
         }
       ],
       "name": "annotated-types",
-      "purl": "pkg:pypi/annotated-types@0.8.0",
+      "purl": "pkg:pypi/annotated-types@0.9.0",
       "type": "library",
-      "version": "0.8.0"
+      "version": "0.9.0"
     },
     {
       "bom-ref": "arrow==1.4.0",
@@ -267,26 +308,31 @@
       "version": "2.1.1"
     },
     {
-      "bom-ref": "chardet==5.2.0",
-      "description": "Universal encoding detector for Python 3",
+      "bom-ref": "chardet==7.8.0",
+      "description": "Universal character encoding detector",
       "externalReferences": [
         {
           "comment": "from packaging metadata Project-URL: Documentation",
           "type": "documentation",
-          "url": "https://chardet.readthedocs.io/"
+          "url": "https://chardet.readthedocs.io"
         },
         {
-          "comment": "from packaging metadata Project-URL: Issue Tracker",
+          "comment": "from packaging metadata Project-URL: Bug Tracker",
           "type": "issue-tracker",
           "url": "https://github.com/chardet/chardet/issues"
         },
         {
-          "comment": "from packaging metadata Project-URL: GitHub Project",
-          "type": "other",
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://chardet.readthedocs.io/en/latest/changelog.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
           "url": "https://github.com/chardet/chardet"
         },
         {
-          "comment": "from packaging metadata: Home-page",
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/chardet/chardet"
         }
@@ -295,17 +341,17 @@
         {
           "license": {
             "acknowledgement": "declared",
-            "name": "License :: OSI Approved :: GNU Lesser General Public License v2 or later (LGPLv2+)"
+            "id": "0BSD"
           }
         }
       ],
       "name": "chardet",
-      "purl": "pkg:pypi/chardet@5.2.0",
+      "purl": "pkg:pypi/chardet@7.8.0",
       "type": "library",
-      "version": "5.2.0"
+      "version": "7.8.0"
     },
     {
-      "bom-ref": "charset-normalizer==3.4.9",
+      "bom-ref": "charset-normalizer==3.5.3",
       "description": "The Real First Universal Charset Detector. Open, modern and actively maintained alternative to Chardet.",
       "externalReferences": [
         {
@@ -338,41 +384,18 @@
         }
       ],
       "name": "charset-normalizer",
-      "purl": "pkg:pypi/charset-normalizer@3.4.9",
+      "purl": "pkg:pypi/charset-normalizer@3.5.3",
       "type": "library",
-      "version": "3.4.9"
+      "version": "3.5.3"
     },
     {
-      "bom-ref": "colorama==0.4.6",
-      "description": "Cross-platform colored terminal text.",
-      "externalReferences": [
-        {
-          "comment": "from packaging metadata Project-URL: Homepage",
-          "type": "website",
-          "url": "https://github.com/tartley/colorama"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "acknowledgement": "declared",
-            "name": "License :: OSI Approved :: BSD License"
-          }
-        }
-      ],
-      "name": "colorama",
-      "purl": "pkg:pypi/colorama@0.4.6",
-      "type": "library",
-      "version": "0.4.6"
-    },
-    {
-      "bom-ref": "coversheets==0.11.1",
+      "bom-ref": "coversheets==0.11.2",
       "description": "Add exhibit cover sheets to PDFs via GUI list or batch CLI",
       "externalReferences": [
         {
           "comment": "PackageSource: Local",
           "type": "distribution",
-          "url": "file:///C:/Users/anson/OneDrive/Documents/GitHub/Auto-Cover-Sheets-Script"
+          "url": "file:///agent/repos/auto-cover-sheets-script"
         },
         {
           "comment": "from packaging metadata Project-URL: Releases",
@@ -395,10 +418,10 @@
       ],
       "name": "coversheets",
       "type": "library",
-      "version": "0.11.1"
+      "version": "0.11.2"
     },
     {
-      "bom-ref": "cryptography==50.0.0",
+      "bom-ref": "cryptography==51.0.1",
       "description": "cryptography is a package which provides cryptographic recipes and primitives to Python developers.",
       "externalReferences": [
         {
@@ -434,35 +457,12 @@
         }
       ],
       "name": "cryptography",
-      "purl": "pkg:pypi/cryptography@50.0.0",
+      "purl": "pkg:pypi/cryptography@51.0.1",
       "type": "library",
-      "version": "50.0.0"
+      "version": "51.0.1"
     },
     {
-      "bom-ref": "customtkinter==5.2.2",
-      "description": "Create modern looking GUIs with Python",
-      "externalReferences": [
-        {
-          "comment": "from packaging metadata: Home-page",
-          "type": "website",
-          "url": "https://customtkinter.tomschimansky.com"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "acknowledgement": "declared",
-            "id": "MIT"
-          }
-        }
-      ],
-      "name": "customtkinter",
-      "purl": "pkg:pypi/customtkinter@5.2.2",
-      "type": "library",
-      "version": "5.2.2"
-    },
-    {
-      "bom-ref": "cyclonedx-bom==7.3.1",
+      "bom-ref": "cyclonedx-bom==9.0.2",
       "description": "CycloneDX Software Bill of Materials (SBOM) generator for Python projects and environments",
       "externalReferences": [
         {
@@ -511,12 +511,12 @@
         }
       ],
       "name": "cyclonedx-bom",
-      "purl": "pkg:pypi/cyclonedx-bom@7.3.1",
+      "purl": "pkg:pypi/cyclonedx-bom@9.0.2",
       "type": "library",
-      "version": "7.3.1"
+      "version": "9.0.2"
     },
     {
-      "bom-ref": "cyclonedx-python-lib==11.11.0",
+      "bom-ref": "cyclonedx-python-lib==11.14.0",
       "description": "Python library for CycloneDX",
       "externalReferences": [
         {
@@ -571,43 +571,9 @@
           "value": "validation"
         }
       ],
-      "purl": "pkg:pypi/cyclonedx-python-lib@11.11.0",
+      "purl": "pkg:pypi/cyclonedx-python-lib@11.14.0",
       "type": "library",
-      "version": "11.11.0"
-    },
-    {
-      "bom-ref": "darkdetect==0.8.0",
-      "description": "Detect OS Dark Mode from Python",
-      "externalReferences": [
-        {
-          "comment": "from packaging metadata Project-URL: download",
-          "type": "distribution",
-          "url": "http://github.com/albertosottile/darkdetect/releases"
-        },
-        {
-          "comment": "from packaging metadata Project-URL: homepage",
-          "type": "website",
-          "url": "http://github.com/albertosottile/darkdetect"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "acknowledgement": "declared",
-            "id": "BSD-3-Clause"
-          }
-        },
-        {
-          "license": {
-            "acknowledgement": "declared",
-            "name": "License :: OSI Approved :: BSD License"
-          }
-        }
-      ],
-      "name": "darkdetect",
-      "purl": "pkg:pypi/darkdetect@0.8.0",
-      "type": "library",
-      "version": "0.8.0"
+      "version": "11.14.0"
     },
     {
       "bom-ref": "defusedxml==0.7.1",
@@ -638,7 +604,7 @@
       "version": "0.7.1"
     },
     {
-      "bom-ref": "fonttools==4.63.0",
+      "bom-ref": "fonttools==4.69.1",
       "description": "Tools to manipulate font files",
       "externalReferences": [
         {
@@ -656,12 +622,12 @@
         }
       ],
       "name": "fonttools",
-      "purl": "pkg:pypi/fonttools@4.63.0",
+      "purl": "pkg:pypi/fonttools@4.69.1",
       "type": "library",
-      "version": "4.63.0"
+      "version": "4.69.1"
     },
     {
-      "bom-ref": "fpdf2==2.8.7",
+      "bom-ref": "fpdf2==2.9.0",
       "description": "Simple & fast PDF generation for Python",
       "externalReferences": [
         {
@@ -694,16 +660,31 @@
         }
       ],
       "name": "fpdf2",
-      "purl": "pkg:pypi/fpdf2@2.8.7",
+      "purl": "pkg:pypi/fpdf2@2.9.0",
       "type": "library",
-      "version": "2.8.7"
+      "version": "2.9.0"
     },
     {
-      "bom-ref": "fqdn==1.5.1",
-      "description": "Validates fully-qualified domain names against RFC 1123, so that they are acceptable to modern bowsers",
+      "bom-ref": "fqdn==1.6.0",
+      "description": "Validates fully-qualified domain names against RFC 1123, so that they are acceptable to modern browsers",
       "externalReferences": [
         {
-          "comment": "from packaging metadata: Home-page",
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/ypcrts/fqdn/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/ypcrts/fqdn/blob/develop/CHANGELOG.md"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/ypcrts/fqdn"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/ypcrts/fqdn"
         }
@@ -712,17 +693,17 @@
         {
           "license": {
             "acknowledgement": "declared",
-            "name": "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+            "id": "MPL-2.0"
           }
         }
       ],
       "name": "fqdn",
-      "purl": "pkg:pypi/fqdn@1.5.1",
+      "purl": "pkg:pypi/fqdn@1.6.0",
       "type": "library",
-      "version": "1.5.1"
+      "version": "1.6.0"
     },
     {
-      "bom-ref": "idna==3.18",
+      "bom-ref": "idna==3.22",
       "description": "Internationalized Domain Names in Applications (IDNA)",
       "externalReferences": [
         {
@@ -750,9 +731,9 @@
         }
       ],
       "name": "idna",
-      "purl": "pkg:pypi/idna@3.18",
+      "purl": "pkg:pypi/idna@3.22",
       "type": "library",
-      "version": "3.18"
+      "version": "3.22"
     },
     {
       "bom-ref": "img2pdf==0.6.3",
@@ -778,7 +759,7 @@
       "version": "0.6.3"
     },
     {
-      "bom-ref": "iniconfig==2.3.0",
+      "bom-ref": "iniconfig==2.3.1",
       "description": "brain-dead simple config-ini parsing",
       "externalReferences": [
         {
@@ -796,9 +777,9 @@
         }
       ],
       "name": "iniconfig",
-      "purl": "pkg:pypi/iniconfig@2.3.0",
+      "purl": "pkg:pypi/iniconfig@2.3.1",
       "type": "library",
-      "version": "2.3.0"
+      "version": "2.3.1"
     },
     {
       "bom-ref": "isoduration==20.11.0",
@@ -839,7 +820,7 @@
       "version": "20.11.0"
     },
     {
-      "bom-ref": "jsonpointer==3.1.1",
+      "bom-ref": "jsonpointer==3.13",
       "description": "Identify specific nodes in a JSON document (RFC 6901) ",
       "externalReferences": [
         {
@@ -852,14 +833,14 @@
         {
           "license": {
             "acknowledgement": "declared",
-            "name": "License :: OSI Approved :: BSD License"
+            "id": "BSD-3-Clause"
           }
         }
       ],
       "name": "jsonpointer",
-      "purl": "pkg:pypi/jsonpointer@3.1.1",
+      "purl": "pkg:pypi/jsonpointer@3.13",
       "type": "library",
-      "version": "3.1.1"
+      "version": "3.13"
     },
     {
       "bom-ref": "jsonschema==4.26.0",
@@ -1020,7 +1001,7 @@
       "version": "30.4.4"
     },
     {
-      "bom-ref": "lxml==6.1.1",
+      "bom-ref": "lxml==6.2.1",
       "description": "Powerful and Pythonic XML processing library combining libxml2/libxslt with the ElementTree API.",
       "externalReferences": [
         {
@@ -1048,12 +1029,12 @@
         }
       ],
       "name": "lxml",
-      "purl": "pkg:pypi/lxml@6.1.1",
+      "purl": "pkg:pypi/lxml@6.2.1",
       "type": "library",
-      "version": "6.1.1"
+      "version": "6.2.1"
     },
     {
-      "bom-ref": "markdown-it-py==4.2.0",
+      "bom-ref": "markdown-it-py==4.4.0",
       "description": "Python port of markdown-it. Markdown parsing, done right!",
       "externalReferences": [
         {
@@ -1076,9 +1057,9 @@
         }
       ],
       "name": "markdown-it-py",
-      "purl": "pkg:pypi/markdown-it-py@4.2.0",
+      "purl": "pkg:pypi/markdown-it-py@4.4.0",
       "type": "library",
-      "version": "4.2.0"
+      "version": "4.4.0"
     },
     {
       "bom-ref": "mdurl==0.1.2",
@@ -1104,7 +1085,7 @@
       "version": "0.1.2"
     },
     {
-      "bom-ref": "ocrmypdf==17.10.0",
+      "bom-ref": "ocrmypdf==17.16.1",
       "description": "OCRmyPDF adds an OCR text layer to scanned PDF files, allowing them to be searched",
       "externalReferences": [
         {
@@ -1137,9 +1118,9 @@
         }
       ],
       "name": "ocrmypdf",
-      "purl": "pkg:pypi/ocrmypdf@17.10.0",
+      "purl": "pkg:pypi/ocrmypdf@17.16.1",
       "type": "library",
-      "version": "17.10.0"
+      "version": "17.16.1"
     },
     {
       "bom-ref": "packageurl-python==0.17.6",
@@ -1165,7 +1146,7 @@
       "version": "0.17.6"
     },
     {
-      "bom-ref": "packaging==26.2",
+      "bom-ref": "packaging==26.4",
       "description": "Core utilities for Python packages",
       "externalReferences": [
         {
@@ -1186,9 +1167,9 @@
         }
       ],
       "name": "packaging",
-      "purl": "pkg:pypi/packaging@26.2",
+      "purl": "pkg:pypi/packaging@26.4",
       "type": "library",
-      "version": "26.2"
+      "version": "26.4"
     },
     {
       "bom-ref": "pdfminer.six==20260107",
@@ -1214,79 +1195,7 @@
       "version": "20260107"
     },
     {
-      "bom-ref": "pefile==2024.8.26",
-      "description": "Python PE parsing module",
-      "externalReferences": [
-        {
-          "comment": "from packaging metadata: Download-URL",
-          "type": "distribution",
-          "url": "https://github.com/erocarrera/pefile/releases/download/v2024.8.26/pefile-2024.8.26.tar.gz"
-        },
-        {
-          "comment": "from packaging metadata: Home-page",
-          "type": "website",
-          "url": "https://github.com/erocarrera/pefile"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "acknowledgement": "declared",
-            "id": "MIT"
-          }
-        }
-      ],
-      "name": "pefile",
-      "purl": "pkg:pypi/pefile@2024.8.26",
-      "type": "library",
-      "version": "2024.8.26"
-    },
-    {
-      "bom-ref": "pi_heif==1.4.0",
-      "description": "Python interface for libheif library",
-      "externalReferences": [
-        {
-          "comment": "from packaging metadata Project-URL: Documentation",
-          "type": "documentation",
-          "url": "https://pillow-heif.readthedocs.io"
-        },
-        {
-          "comment": "from packaging metadata Project-URL: Source",
-          "type": "other",
-          "url": "https://github.com/bigcat88/pillow_heif"
-        },
-        {
-          "comment": "from packaging metadata Project-URL: Changelog",
-          "type": "release-notes",
-          "url": "https://github.com/bigcat88/pillow_heif/blob/master/CHANGELOG.md"
-        },
-        {
-          "comment": "from packaging metadata: Home-page",
-          "type": "website",
-          "url": "https://github.com/bigcat88/pillow_heif"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "acknowledgement": "declared",
-            "id": "BSD-3-Clause"
-          }
-        },
-        {
-          "license": {
-            "acknowledgement": "declared",
-            "id": "LGPL-3.0-only"
-          }
-        }
-      ],
-      "name": "pi_heif",
-      "purl": "pkg:pypi/pi-heif@1.4.0",
-      "type": "library",
-      "version": "1.4.0"
-    },
-    {
-      "bom-ref": "pikepdf==10.11.0",
+      "bom-ref": "pikepdf==10.20.1",
       "description": "Read, write, repair, and transform PDFs in Python, powered by qpdf",
       "externalReferences": [
         {
@@ -1314,12 +1223,18 @@
         }
       ],
       "name": "pikepdf",
-      "purl": "pkg:pypi/pikepdf@10.11.0",
+      "properties": [
+        {
+          "name": "cdx:python:package:required-extra",
+          "value": "pdfa"
+        }
+      ],
+      "purl": "pkg:pypi/pikepdf@10.20.1",
       "type": "library",
-      "version": "10.11.0"
+      "version": "10.20.1"
     },
     {
-      "bom-ref": "pillow==12.3.0",
+      "bom-ref": "pillow==13.0.0",
       "description": "Python Imaging Library (fork)",
       "externalReferences": [
         {
@@ -1338,6 +1253,11 @@
           "url": "https://github.com/python-pillow/Pillow"
         },
         {
+          "comment": "from packaging metadata Project-URL: Security",
+          "type": "other",
+          "url": "https://pillow.readthedocs.io/en/stable/handbook/security.html"
+        },
+        {
           "comment": "from packaging metadata Project-URL: Release notes",
           "type": "other",
           "url": "https://pillow.readthedocs.io/en/stable/releasenotes/index.html"
@@ -1345,7 +1265,7 @@
         {
           "comment": "from packaging metadata Project-URL: Funding",
           "type": "other",
-          "url": "https://tidelift.com/subscription/pkg/pypi-pillow?utm_source=pypi-pillow&utm_medium=pypi"
+          "url": "https://tidelift.com/lifter/search/pypi/pillow"
         },
         {
           "comment": "from packaging metadata Project-URL: Changelog",
@@ -1355,7 +1275,7 @@
         {
           "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
-          "url": "https://python-pillow.github.io"
+          "url": "https://python-pillow.org"
         }
       ],
       "licenses": [
@@ -1367,12 +1287,12 @@
         }
       ],
       "name": "pillow",
-      "purl": "pkg:pypi/pillow@12.3.0",
+      "purl": "pkg:pypi/pillow@13.0.0",
       "type": "library",
-      "version": "12.3.0"
+      "version": "13.0.0"
     },
     {
-      "bom-ref": "pip==25.0.1",
+      "bom-ref": "pip==24.0",
       "description": "The PyPA recommended tool for installing Python packages.",
       "externalReferences": [
         {
@@ -1405,12 +1325,12 @@
         }
       ],
       "name": "pip",
-      "purl": "pkg:pypi/pip@25.0.1",
+      "purl": "pkg:pypi/pip@24.0",
       "type": "library",
-      "version": "25.0.1"
+      "version": "24.0"
     },
     {
-      "bom-ref": "pip-licenses==5.5.5",
+      "bom-ref": "pip-licenses==6.0.2",
       "description": "Dump the software license list of Python packages installed with pip.",
       "externalReferences": [
         {
@@ -1422,6 +1342,16 @@
           "comment": "from packaging metadata Project-URL: releasenotes",
           "type": "other",
           "url": "https://github.com/raimon49/pip-licenses/releases"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: license",
+          "type": "other",
+          "url": "https://raw.githubusercontent.com/raimon49/pip-licenses/HEAD/LICENSE"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: repository",
+          "type": "vcs",
+          "url": "https://github.com/raimon49/pip-licenses.git"
         },
         {
           "comment": "from packaging metadata Project-URL: homepage",
@@ -1438,9 +1368,9 @@
         }
       ],
       "name": "pip-licenses",
-      "purl": "pkg:pypi/pip-licenses@5.5.5",
+      "purl": "pkg:pypi/pip-licenses@6.0.2",
       "type": "library",
-      "version": "5.5.5"
+      "version": "6.0.2"
     },
     {
       "bom-ref": "pip-requirements-parser==32.0.1",
@@ -1466,8 +1396,40 @@
       "version": "32.0.1"
     },
     {
-      "bom-ref": "pluggy==1.6.0",
+      "bom-ref": "pluggy==1.7.0",
       "description": "plugin and hook calling mechanisms for python",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://pluggy.readthedocs.io/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Issues",
+          "type": "issue-tracker",
+          "url": "https://github.com/pytest-dev/pluggy/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Funding",
+          "type": "other",
+          "url": "https://tidelift.com/subscription/pkg/pypi-pluggy"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://pluggy.readthedocs.io/en/latest/changelog.html"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://github.com/pytest-dev/pluggy"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://github.com/pytest-dev/pluggy"
+        }
+      ],
       "licenses": [
         {
           "license": {
@@ -1477,12 +1439,12 @@
         }
       ],
       "name": "pluggy",
-      "purl": "pkg:pypi/pluggy@1.6.0",
+      "purl": "pkg:pypi/pluggy@1.7.0",
       "type": "library",
-      "version": "1.6.0"
+      "version": "1.7.0"
     },
     {
-      "bom-ref": "prettytable==3.18.0",
+      "bom-ref": "prettytable==3.19.0",
       "description": "A simple Python library for easily displaying tabular data in a visually appealing ASCII table format",
       "externalReferences": [
         {
@@ -1515,12 +1477,12 @@
         }
       ],
       "name": "prettytable",
-      "purl": "pkg:pypi/prettytable@3.18.0",
+      "purl": "pkg:pypi/prettytable@3.19.0",
       "type": "library",
-      "version": "3.18.0"
+      "version": "3.19.0"
     },
     {
-      "bom-ref": "py-serializable==2.1.0",
+      "bom-ref": "py-serializable==2.2.0",
       "description": "Library for serializing and deserializing Python Objects to and from JSON and XML.",
       "externalReferences": [
         {
@@ -1532,6 +1494,11 @@
           "comment": "from packaging metadata Project-URL: Bug Tracker",
           "type": "issue-tracker",
           "url": "https://github.com/madpah/serializable/issues"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://github.com/madpah/serializable/releases"
         },
         {
           "comment": "from packaging metadata Project-URL: Repository",
@@ -1559,12 +1526,12 @@
         }
       ],
       "name": "py-serializable",
-      "purl": "pkg:pypi/py-serializable@2.1.0",
+      "purl": "pkg:pypi/py-serializable@2.2.0",
       "type": "library",
-      "version": "2.1.0"
+      "version": "2.2.0"
     },
     {
-      "bom-ref": "pycparser==3.0",
+      "bom-ref": "pycparser==3.12",
       "description": "C parser in Python",
       "externalReferences": [
         {
@@ -1582,18 +1549,18 @@
         }
       ],
       "name": "pycparser",
-      "purl": "pkg:pypi/pycparser@3.0",
+      "purl": "pkg:pypi/pycparser@3.12",
       "type": "library",
-      "version": "3.0"
+      "version": "3.12"
     },
     {
-      "bom-ref": "pydantic==2.13.4",
+      "bom-ref": "pydantic==2.14.4",
       "description": "Data validation using Python type hints",
       "externalReferences": [
         {
           "comment": "from packaging metadata Project-URL: Documentation",
           "type": "documentation",
-          "url": "https://docs.pydantic.dev"
+          "url": "https://pydantic.dev/docs/validation/latest/get-started/"
         },
         {
           "comment": "from packaging metadata Project-URL: Source",
@@ -1608,7 +1575,7 @@
         {
           "comment": "from packaging metadata Project-URL: Changelog",
           "type": "release-notes",
-          "url": "https://docs.pydantic.dev/latest/changelog/"
+          "url": "https://pydantic.dev/docs/validation/latest/get-started/changelog/"
         },
         {
           "comment": "from packaging metadata Project-URL: Homepage",
@@ -1625,12 +1592,12 @@
         }
       ],
       "name": "pydantic",
-      "purl": "pkg:pypi/pydantic@2.13.4",
+      "purl": "pkg:pypi/pydantic@2.14.4",
       "type": "library",
-      "version": "2.13.4"
+      "version": "2.14.4"
     },
     {
-      "bom-ref": "pydantic_core==2.46.4",
+      "bom-ref": "pydantic_core==2.50.5",
       "description": "Core functionality for Pydantic validation and serialization",
       "externalReferences": [
         {
@@ -1663,12 +1630,12 @@
         }
       ],
       "name": "pydantic_core",
-      "purl": "pkg:pypi/pydantic-core@2.46.4",
+      "purl": "pkg:pypi/pydantic-core@2.50.5",
       "type": "library",
-      "version": "2.46.4"
+      "version": "2.50.5"
     },
     {
-      "bom-ref": "pyinstaller==6.21.0",
+      "bom-ref": "pyinstaller==6.22.3",
       "description": "PyInstaller bundles a Python application and all its dependencies into a single package.",
       "externalReferences": [
         {
@@ -1701,12 +1668,12 @@
         }
       ],
       "name": "pyinstaller",
-      "purl": "pkg:pypi/pyinstaller@6.21.0",
+      "purl": "pkg:pypi/pyinstaller@6.22.3",
       "type": "library",
-      "version": "6.21.0"
+      "version": "6.22.3"
     },
     {
-      "bom-ref": "pyinstaller-hooks-contrib==2026.6",
+      "bom-ref": "pyinstaller-hooks-contrib==2026.11",
       "description": "Community maintained hooks for PyInstaller",
       "externalReferences": [
         {
@@ -1735,12 +1702,12 @@
         }
       ],
       "name": "pyinstaller-hooks-contrib",
-      "purl": "pkg:pypi/pyinstaller-hooks-contrib@2026.6",
+      "purl": "pkg:pypi/pyinstaller-hooks-contrib@2026.11",
       "type": "library",
-      "version": "2026.6"
+      "version": "2026.11"
     },
     {
-      "bom-ref": "pyparsing==3.3.2",
+      "bom-ref": "pyparsing==3.3.4",
       "description": "pyparsing - Classes and methods to define and execute parsing grammars",
       "externalReferences": [
         {
@@ -1768,9 +1735,9 @@
         }
       ],
       "name": "pyparsing",
-      "purl": "pkg:pypi/pyparsing@3.3.2",
+      "purl": "pkg:pypi/pyparsing@3.3.4",
       "type": "library",
-      "version": "3.3.2"
+      "version": "3.3.4"
     },
     {
       "bom-ref": "pypdf==5.9.0",
@@ -1811,7 +1778,7 @@
       "version": "5.9.0"
     },
     {
-      "bom-ref": "pypdfium2==5.12.1",
+      "bom-ref": "pypdfium2==5.16.1",
       "description": "Python bindings to PDFium",
       "externalReferences": [
         {
@@ -1841,12 +1808,12 @@
         }
       ],
       "name": "pypdfium2",
-      "purl": "pkg:pypi/pypdfium2@5.12.1",
+      "purl": "pkg:pypi/pypdfium2@5.16.1",
       "type": "library",
-      "version": "5.12.1"
+      "version": "5.16.1"
     },
     {
-      "bom-ref": "pytest==9.1.1",
+      "bom-ref": "pytest==9.2.0",
       "description": "pytest: simple powerful testing with Python",
       "externalReferences": [
         {
@@ -1889,12 +1856,12 @@
         }
       ],
       "name": "pytest",
-      "purl": "pkg:pypi/pytest@9.1.1",
+      "purl": "pkg:pypi/pytest@9.2.0",
       "type": "library",
-      "version": "9.1.1"
+      "version": "9.2.0"
     },
     {
-      "bom-ref": "python-dateutil==2.9.0.post0",
+      "bom-ref": "python-dateutil==4.0.0",
       "description": "Extensions to the standard Python datetime module",
       "externalReferences": [
         {
@@ -1908,38 +1875,9 @@
           "url": "https://github.com/dateutil/dateutil"
         },
         {
-          "comment": "from packaging metadata: Home-page",
+          "comment": "from packaging metadata Project-URL: Homepage",
           "type": "website",
           "url": "https://github.com/dateutil/dateutil"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "acknowledgement": "declared",
-            "name": "License :: OSI Approved :: Apache Software License"
-          }
-        },
-        {
-          "license": {
-            "acknowledgement": "declared",
-            "name": "License :: OSI Approved :: BSD License"
-          }
-        }
-      ],
-      "name": "python-dateutil",
-      "purl": "pkg:pypi/python-dateutil@2.9.0.post0",
-      "type": "library",
-      "version": "2.9.0.post0"
-    },
-    {
-      "bom-ref": "pywin32-ctypes==0.2.3",
-      "description": "A (partial) reimplementation of pywin32 using ctypes/cffi",
-      "externalReferences": [
-        {
-          "comment": "from packaging metadata: Home-page",
-          "type": "website",
-          "url": "https://github.com/enthought/pywin32-ctypes"
         }
       ],
       "licenses": [
@@ -1950,10 +1888,10 @@
           }
         }
       ],
-      "name": "pywin32-ctypes",
-      "purl": "pkg:pypi/pywin32-ctypes@0.2.3",
+      "name": "python-dateutil",
+      "purl": "pkg:pypi/python-dateutil@4.0.0",
       "type": "library",
-      "version": "0.2.3"
+      "version": "4.0.0"
     },
     {
       "bom-ref": "referencing==0.37.0",
@@ -2144,7 +2082,7 @@
       "version": "15.0.0"
     },
     {
-      "bom-ref": "rpds-py==2026.6.3",
+      "bom-ref": "rpds-py==2026.12.2",
       "description": "Python bindings to Rust's persistent data structures (rpds)",
       "externalReferences": [
         {
@@ -2192,12 +2130,12 @@
         }
       ],
       "name": "rpds-py",
-      "purl": "pkg:pypi/rpds-py@2026.6.3",
+      "purl": "pkg:pypi/rpds-py@2026.12.2",
       "type": "library",
-      "version": "2026.6.3"
+      "version": "2026.12.2"
     },
     {
-      "bom-ref": "setuptools==83.0.0",
+      "bom-ref": "setuptools==84.2.1",
       "description": "Most extensible Python build backend with support for C/C++ extension modules",
       "externalReferences": [
         {
@@ -2225,9 +2163,50 @@
         }
       ],
       "name": "setuptools",
-      "purl": "pkg:pypi/setuptools@83.0.0",
+      "purl": "pkg:pypi/setuptools@84.2.1",
       "type": "library",
-      "version": "83.0.0"
+      "version": "84.2.1"
+    },
+    {
+      "bom-ref": "shiboken6==6.12.1",
+      "description": "Python/C++ bindings helper module",
+      "externalReferences": [
+        {
+          "comment": "from packaging metadata Project-URL: Documentation",
+          "type": "documentation",
+          "url": "https://doc.qt.io/qtforpython"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Tracker",
+          "type": "issue-tracker",
+          "url": "https://qt-project.atlassian.net/browse/PYSIDE"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Changelog",
+          "type": "release-notes",
+          "url": "https://code.qt.io/cgit/pyside/pyside-setup.git/tree/doc/changelogs"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Repository",
+          "type": "vcs",
+          "url": "https://code.qt.io/cgit/pyside/pyside-setup.git/"
+        },
+        {
+          "comment": "from packaging metadata Project-URL: Homepage",
+          "type": "website",
+          "url": "https://pyside.org"
+        }
+      ],
+      "licenses": [
+        {
+          "acknowledgement": "declared",
+          "expression": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only"
+        }
+      ],
+      "name": "shiboken6",
+      "purl": "pkg:pypi/shiboken6@6.12.1",
+      "type": "library",
+      "version": "6.12.1"
     },
     {
       "bom-ref": "six==1.17.0",
@@ -2276,30 +2255,7 @@
       "version": "2.4.0"
     },
     {
-      "bom-ref": "tkinterdnd2==0.6.2",
-      "description": "TkinterDnD2 is a python wrapper for George Petasis'' tkDnD Tk extension version 2",
-      "externalReferences": [
-        {
-          "comment": "from packaging metadata: Home-page",
-          "type": "website",
-          "url": "https://github.com/Eliav2/tkinterdnd2"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "acknowledgement": "declared",
-            "id": "MIT"
-          }
-        }
-      ],
-      "name": "tkinterdnd2",
-      "purl": "pkg:pypi/tkinterdnd2@0.6.2",
-      "type": "library",
-      "version": "0.6.2"
-    },
-    {
-      "bom-ref": "typing-inspection==0.4.2",
+      "bom-ref": "typing-inspection==0.4.5",
       "description": "Runtime typing introspection tools",
       "externalReferences": [
         {
@@ -2332,9 +2288,9 @@
         }
       ],
       "name": "typing-inspection",
-      "purl": "pkg:pypi/typing-inspection@0.4.2",
+      "purl": "pkg:pypi/typing-inspection@0.4.5",
       "type": "library",
-      "version": "0.4.2"
+      "version": "0.4.5"
     },
     {
       "bom-ref": "typing_extensions==4.16.0",
@@ -2385,7 +2341,7 @@
       "version": "4.16.0"
     },
     {
-      "bom-ref": "tzdata==2026.3",
+      "bom-ref": "tzdata==2026.6",
       "description": "Provider of IANA time zone data",
       "externalReferences": [
         {
@@ -2418,12 +2374,12 @@
         }
       ],
       "name": "tzdata",
-      "purl": "pkg:pypi/tzdata@2026.3",
+      "purl": "pkg:pypi/tzdata@2026.6",
       "type": "library",
-      "version": "2026.3"
+      "version": "2026.6"
     },
     {
-      "bom-ref": "uharfbuzz==0.56.0",
+      "bom-ref": "uharfbuzz==0.57.0",
       "description": "Streamlined Cython bindings for the harfbuzz shaping engine",
       "externalReferences": [
         {
@@ -2433,9 +2389,9 @@
         }
       ],
       "name": "uharfbuzz",
-      "purl": "pkg:pypi/uharfbuzz@0.56.0",
+      "purl": "pkg:pypi/uharfbuzz@0.57.0",
       "type": "library",
-      "version": "0.56.0"
+      "version": "0.57.0"
     },
     {
       "bom-ref": "uri-template==1.3.0",
@@ -2461,7 +2417,7 @@
       "version": "1.3.0"
     },
     {
-      "bom-ref": "wcwidth==0.8.2",
+      "bom-ref": "wcwidth==0.9.6",
       "description": "Measures the displayed width of unicode strings in a terminal",
       "externalReferences": [
         {
@@ -2479,12 +2435,12 @@
         }
       ],
       "name": "wcwidth",
-      "purl": "pkg:pypi/wcwidth@0.8.2",
+      "purl": "pkg:pypi/wcwidth@0.9.6",
       "type": "library",
-      "version": "0.8.2"
+      "version": "0.9.6"
     },
     {
-      "bom-ref": "webcolors==25.10.0",
+      "bom-ref": "webcolors==26.12.1",
       "description": "A library for working with the color formats defined by HTML and CSS.",
       "externalReferences": [
         {
@@ -2513,29 +2469,32 @@
         }
       ],
       "name": "webcolors",
-      "purl": "pkg:pypi/webcolors@25.10.0",
+      "purl": "pkg:pypi/webcolors@26.12.1",
       "type": "library",
-      "version": "25.10.0"
+      "version": "26.12.1"
     }
   ],
   "dependencies": [
     {
       "dependsOn": [
-        "colorama==0.4.6"
+        "shiboken6==6.12.1"
       ],
-      "ref": "Pygments==2.20.0"
+      "ref": "PySide6_Essentials==6.12.1"
+    },
+    {
+      "ref": "Pygments==2.21.1"
     },
     {
       "ref": "altgraph==0.17.5"
     },
     {
-      "ref": "annotated-types==0.8.0"
+      "ref": "annotated-types==0.9.0"
     },
     {
       "dependsOn": [
-        "pytest==9.1.1",
-        "python-dateutil==2.9.0.post0",
-        "tzdata==2026.3"
+        "pytest==9.2.0",
+        "python-dateutil==4.0.0",
+        "tzdata==2026.6"
       ],
       "ref": "arrow==1.4.0"
     },
@@ -2544,119 +2503,104 @@
     },
     {
       "dependsOn": [
-        "pytest==9.1.1"
+        "pytest==9.2.0"
       ],
       "ref": "boolean.py==5.0"
     },
     {
       "dependsOn": [
-        "pycparser==3.0"
+        "pycparser==3.12"
       ],
       "ref": "cffi==2.1.1"
     },
     {
-      "ref": "chardet==5.2.0"
+      "ref": "chardet==7.8.0"
     },
     {
-      "ref": "charset-normalizer==3.4.9"
-    },
-    {
-      "ref": "colorama==0.4.6"
+      "ref": "charset-normalizer==3.5.3"
     },
     {
       "dependsOn": [
-        "customtkinter==5.2.2",
-        "ocrmypdf==17.10.0",
-        "pikepdf==10.11.0",
-        "pyinstaller==6.21.0",
+        "PySide6_Essentials==6.12.1",
+        "ocrmypdf==17.16.1",
+        "pikepdf==10.20.1",
+        "pyinstaller==6.22.3",
         "pypdf==5.9.0",
-        "pypdfium2==5.12.1",
-        "pytest==9.1.1",
-        "reportlab==4.5.1",
-        "tkinterdnd2==0.6.2"
+        "pypdfium2==5.16.1",
+        "pytest==9.2.0",
+        "reportlab==4.5.1"
       ],
-      "ref": "coversheets==0.11.1"
+      "ref": "coversheets==0.11.2"
     },
     {
       "dependsOn": [
         "cffi==2.1.1",
         "typing_extensions==4.16.0"
       ],
-      "ref": "cryptography==50.0.0"
+      "ref": "cryptography==51.0.1"
     },
     {
       "dependsOn": [
-        "darkdetect==0.8.0",
-        "packaging==26.2",
-        "typing_extensions==4.16.0"
-      ],
-      "ref": "customtkinter==5.2.2"
-    },
-    {
-      "dependsOn": [
-        "chardet==5.2.0",
-        "cyclonedx-python-lib==11.11.0",
+        "chardet==7.8.0",
+        "cyclonedx-python-lib==11.14.0",
         "packageurl-python==0.17.6",
-        "packaging==26.2",
+        "packaging==26.4",
         "pip-requirements-parser==32.0.1"
       ],
-      "ref": "cyclonedx-bom==7.3.1"
+      "ref": "cyclonedx-bom==9.0.2"
     },
     {
       "dependsOn": [
         "jsonschema==4.26.0",
         "license-expression==30.4.4",
-        "lxml==6.1.1",
+        "lxml==6.2.1",
         "packageurl-python==0.17.6",
-        "py-serializable==2.1.0",
+        "py-serializable==2.2.0",
         "referencing==0.37.0",
         "sortedcontainers==2.4.0",
         "typing_extensions==4.16.0"
       ],
-      "ref": "cyclonedx-python-lib==11.11.0"
-    },
-    {
-      "ref": "darkdetect==0.8.0"
+      "ref": "cyclonedx-python-lib==11.14.0"
     },
     {
       "ref": "defusedxml==0.7.1"
     },
     {
       "dependsOn": [
-        "lxml==6.1.1",
-        "uharfbuzz==0.56.0"
+        "lxml==6.2.1",
+        "uharfbuzz==0.57.0"
       ],
-      "ref": "fonttools==4.63.0"
+      "ref": "fonttools==4.69.1"
     },
     {
       "dependsOn": [
-        "defusedxml==0.7.1",
-        "fonttools==4.63.0",
-        "lxml==6.1.1",
-        "pillow==12.3.0",
-        "pytest==9.1.1",
-        "uharfbuzz==0.56.0"
+        "fonttools==4.69.1",
+        "lxml==6.2.1",
+        "pillow==13.0.0",
+        "pypdf==5.9.0",
+        "pytest==9.2.0",
+        "uharfbuzz==0.57.0"
       ],
-      "ref": "fpdf2==2.8.7"
+      "ref": "fpdf2==2.9.0"
     },
     {
-      "ref": "fqdn==1.5.1"
+      "ref": "fqdn==1.6.0"
     },
     {
       "dependsOn": [
-        "pytest==9.1.1"
+        "pytest==9.2.0"
       ],
-      "ref": "idna==3.18"
+      "ref": "idna==3.22"
     },
     {
       "dependsOn": [
-        "pikepdf==10.11.0",
-        "pillow==12.3.0"
+        "pikepdf==10.20.1",
+        "pillow==13.0.0"
       ],
       "ref": "img2pdf==0.6.3"
     },
     {
-      "ref": "iniconfig==2.3.0"
+      "ref": "iniconfig==2.3.1"
     },
     {
       "dependsOn": [
@@ -2665,7 +2609,7 @@
       "ref": "isoduration==20.11.0"
     },
     {
-      "ref": "jsonpointer==3.1.1"
+      "ref": "jsonpointer==3.13"
     },
     {
       "dependsOn": [
@@ -2676,18 +2620,18 @@
     {
       "dependsOn": [
         "attrs==26.1.0",
-        "fqdn==1.5.1",
-        "idna==3.18",
+        "fqdn==1.6.0",
+        "idna==3.22",
         "isoduration==20.11.0",
-        "jsonpointer==3.1.1",
+        "jsonpointer==3.13",
         "jsonschema-specifications==2025.9.1",
         "referencing==0.37.0",
         "rfc3339-validator==0.1.4",
         "rfc3986-validator==0.1.1",
         "rfc3987-syntax==1.1.0",
-        "rpds-py==2026.6.3",
+        "rpds-py==2026.12.2",
         "uri-template==1.3.0",
-        "webcolors==25.10.0"
+        "webcolors==26.12.1"
       ],
       "ref": "jsonschema==4.26.0"
     },
@@ -2697,209 +2641,190 @@
     {
       "dependsOn": [
         "boolean.py==5.0",
-        "pytest==9.1.1"
+        "pytest==9.2.0"
       ],
       "ref": "license-expression==30.4.4"
     },
     {
-      "ref": "lxml==6.1.1"
+      "ref": "lxml==6.2.1"
     },
     {
       "dependsOn": [
         "mdurl==0.1.2",
-        "pytest==9.1.1"
+        "pytest==9.2.0"
       ],
-      "ref": "markdown-it-py==4.2.0"
+      "ref": "markdown-it-py==4.4.0"
     },
     {
       "ref": "mdurl==0.1.2"
     },
     {
       "dependsOn": [
-        "fpdf2==2.8.7",
+        "fpdf2==2.9.0",
         "img2pdf==0.6.3",
-        "packaging==26.2",
+        "packaging==26.4",
         "pdfminer.six==20260107",
-        "pi_heif==1.4.0",
-        "pikepdf==10.11.0",
-        "pillow==12.3.0",
-        "pluggy==1.6.0",
-        "pydantic==2.13.4",
-        "pypdfium2==5.12.1",
+        "pikepdf==10.20.1",
+        "pillow==13.0.0",
+        "pluggy==1.7.0",
+        "pydantic==2.14.4",
+        "pypdfium2==5.16.1",
         "rich==15.0.0",
         "typing_extensions==4.16.0",
-        "uharfbuzz==0.56.0"
+        "uharfbuzz==0.57.0"
       ],
-      "ref": "ocrmypdf==17.10.0"
+      "ref": "ocrmypdf==17.16.1"
     },
     {
       "dependsOn": [
-        "pytest==9.1.1",
-        "setuptools==83.0.0"
+        "pytest==9.2.0",
+        "setuptools==84.2.1"
       ],
       "ref": "packageurl-python==0.17.6"
     },
     {
-      "ref": "packaging==26.2"
+      "ref": "packaging==26.4"
     },
     {
       "dependsOn": [
-        "charset-normalizer==3.4.9",
-        "cryptography==50.0.0",
-        "pillow==12.3.0"
+        "charset-normalizer==3.5.3",
+        "cryptography==51.0.1",
+        "pillow==13.0.0"
       ],
       "ref": "pdfminer.six==20260107"
     },
     {
-      "ref": "pefile==2024.8.26"
+      "dependsOn": [
+        "fonttools==4.69.1",
+        "jsonschema==4.26.0",
+        "lxml==6.2.1",
+        "packaging==26.4",
+        "pillow==13.0.0",
+        "referencing==0.37.0"
+      ],
+      "ref": "pikepdf==10.20.1"
     },
     {
       "dependsOn": [
         "defusedxml==0.7.1",
-        "packaging==26.2",
-        "pillow==12.3.0",
-        "pytest==9.1.1"
+        "packaging==26.4",
+        "pytest==9.2.0",
+        "setuptools==84.2.1"
       ],
-      "ref": "pi_heif==1.4.0"
+      "ref": "pillow==13.0.0"
     },
     {
       "dependsOn": [
-        "lxml==6.1.1",
-        "packaging==26.2",
-        "pillow==12.3.0"
+        "prettytable==3.19.0"
       ],
-      "ref": "pikepdf==10.11.0"
+      "ref": "pip-licenses==6.0.2"
     },
     {
       "dependsOn": [
-        "defusedxml==0.7.1",
-        "packaging==26.2",
-        "pytest==9.1.1",
-        "setuptools==83.0.0"
-      ],
-      "ref": "pillow==12.3.0"
-    },
-    {
-      "dependsOn": [
-        "prettytable==3.18.0"
-      ],
-      "ref": "pip-licenses==5.5.5"
-    },
-    {
-      "dependsOn": [
-        "packaging==26.2",
-        "pyparsing==3.3.2",
-        "pytest==9.1.1"
+        "packaging==26.4",
+        "pyparsing==3.3.4",
+        "pytest==9.2.0"
       ],
       "ref": "pip-requirements-parser==32.0.1"
     },
     {
-      "ref": "pip==25.0.1"
+      "ref": "pip==24.0"
+    },
+    {
+      "ref": "pluggy==1.7.0"
     },
     {
       "dependsOn": [
-        "pytest==9.1.1"
+        "pytest==9.2.0",
+        "wcwidth==0.9.6"
       ],
-      "ref": "pluggy==1.6.0"
-    },
-    {
-      "dependsOn": [
-        "pytest==9.1.1",
-        "wcwidth==0.8.2"
-      ],
-      "ref": "prettytable==3.18.0"
+      "ref": "prettytable==3.19.0"
     },
     {
       "dependsOn": [
         "defusedxml==0.7.1"
       ],
-      "ref": "py-serializable==2.1.0"
+      "ref": "py-serializable==2.2.0"
     },
     {
-      "ref": "pycparser==3.0"
+      "ref": "pycparser==3.12"
     },
     {
       "dependsOn": [
-        "annotated-types==0.8.0",
-        "pydantic_core==2.46.4",
-        "typing-inspection==0.4.2",
+        "annotated-types==0.9.0",
+        "pydantic_core==2.50.5",
+        "typing-inspection==0.4.5",
         "typing_extensions==4.16.0",
-        "tzdata==2026.3"
+        "tzdata==2026.6"
       ],
-      "ref": "pydantic==2.13.4"
+      "ref": "pydantic==2.14.4"
     },
     {
       "dependsOn": [
         "typing_extensions==4.16.0"
       ],
-      "ref": "pydantic_core==2.46.4"
+      "ref": "pydantic_core==2.50.5"
     },
     {
       "dependsOn": [
-        "packaging==26.2"
+        "packaging==26.4"
       ],
-      "ref": "pyinstaller-hooks-contrib==2026.6"
+      "ref": "pyinstaller-hooks-contrib==2026.11"
     },
     {
       "dependsOn": [
         "altgraph==0.17.5",
-        "packaging==26.2",
-        "pefile==2024.8.26",
-        "pyinstaller-hooks-contrib==2026.6",
-        "pytest==9.1.1",
-        "pywin32-ctypes==0.2.3",
-        "setuptools==83.0.0"
+        "packaging==26.4",
+        "pyinstaller-hooks-contrib==2026.11",
+        "pytest==9.2.0",
+        "setuptools==84.2.1"
       ],
-      "ref": "pyinstaller==6.21.0"
+      "ref": "pyinstaller==6.22.3"
     },
     {
-      "ref": "pyparsing==3.3.2"
+      "ref": "pyparsing==3.3.4"
     },
     {
       "dependsOn": [
-        "cryptography==50.0.0",
-        "pillow==12.3.0",
+        "cryptography==51.0.1",
+        "pillow==13.0.0",
         "typing_extensions==4.16.0"
       ],
       "ref": "pypdf==5.9.0"
     },
     {
-      "ref": "pypdfium2==5.12.1"
+      "ref": "pypdfium2==5.16.1"
     },
     {
       "dependsOn": [
-        "Pygments==2.20.0",
+        "Pygments==2.21.1",
         "attrs==26.1.0",
-        "colorama==0.4.6",
-        "iniconfig==2.3.0",
-        "packaging==26.2",
-        "pluggy==1.6.0",
-        "setuptools==83.0.0"
+        "iniconfig==2.3.1",
+        "packaging==26.4",
+        "pluggy==1.7.0",
+        "setuptools==84.2.1"
       ],
-      "ref": "pytest==9.1.1"
+      "ref": "pytest==9.2.0"
     },
     {
       "dependsOn": [
-        "six==1.17.0"
+        "tzdata==2026.6"
       ],
-      "ref": "python-dateutil==2.9.0.post0"
-    },
-    {
-      "ref": "pywin32-ctypes==0.2.3"
+      "ref": "python-dateutil==4.0.0"
     },
     {
       "dependsOn": [
         "attrs==26.1.0",
-        "rpds-py==2026.6.3",
+        "rpds-py==2026.12.2",
         "typing_extensions==4.16.0"
       ],
       "ref": "referencing==0.37.0"
     },
     {
       "dependsOn": [
-        "charset-normalizer==3.4.9",
-        "pillow==12.3.0",
-        "uharfbuzz==0.56.0"
+        "charset-normalizer==3.5.3",
+        "pillow==13.0.0",
+        "uharfbuzz==0.57.0"
       ],
       "ref": "reportlab==4.5.1"
     },
@@ -2915,27 +2840,30 @@
     {
       "dependsOn": [
         "lark==1.3.1",
-        "pytest==9.1.1"
+        "pytest==9.2.0"
       ],
       "ref": "rfc3987-syntax==1.1.0"
     },
     {
       "dependsOn": [
-        "Pygments==2.20.0",
-        "markdown-it-py==4.2.0"
+        "Pygments==2.21.1",
+        "markdown-it-py==4.4.0"
       ],
       "ref": "rich==15.0.0"
     },
     {
-      "ref": "rpds-py==2026.6.3"
+      "ref": "rpds-py==2026.12.2"
     },
     {
       "dependsOn": [
-        "packaging==26.2",
-        "pip==25.0.1",
-        "pytest==9.1.1"
+        "packaging==26.4",
+        "pip==24.0",
+        "pytest==9.2.0"
       ],
-      "ref": "setuptools==83.0.0"
+      "ref": "setuptools==84.2.1"
+    },
+    {
+      "ref": "shiboken6==6.12.1"
     },
     {
       "ref": "six==1.17.0"
@@ -2944,35 +2872,32 @@
       "ref": "sortedcontainers==2.4.0"
     },
     {
-      "ref": "tkinterdnd2==0.6.2"
-    },
-    {
       "dependsOn": [
         "typing_extensions==4.16.0"
       ],
-      "ref": "typing-inspection==0.4.2"
+      "ref": "typing-inspection==0.4.5"
     },
     {
       "ref": "typing_extensions==4.16.0"
     },
     {
-      "ref": "tzdata==2026.3"
+      "ref": "tzdata==2026.6"
     },
     {
-      "ref": "uharfbuzz==0.56.0"
+      "ref": "uharfbuzz==0.57.0"
     },
     {
       "ref": "uri-template==1.3.0"
     },
     {
-      "ref": "wcwidth==0.8.2"
+      "ref": "wcwidth==0.9.6"
     },
     {
-      "ref": "webcolors==25.10.0"
+      "ref": "webcolors==26.12.1"
     }
   ],
   "metadata": {
-    "timestamp": "2026-08-05T02:53:52.242492+00:00",
+    "timestamp": "2026-12-30T09:47:19.932447+00:00",
     "tools": {
       "components": [
         {
@@ -3022,7 +2947,7 @@
           ],
           "name": "cyclonedx-py",
           "type": "application",
-          "version": "7.3.1"
+          "version": "9.0.2"
         },
         {
           "description": "Python library for CycloneDX",
@@ -3071,12 +2996,12 @@
           ],
           "name": "cyclonedx-python-lib",
           "type": "library",
-          "version": "11.11.0"
+          "version": "11.14.0"
         }
       ]
     }
   },
-  "serialNumber": "urn:uuid:bf0bf306-affd-4275-91ea-4c44a52e037a",
+  "serialNumber": "urn:uuid:95e8f254-2f1e-4c91-bfb5-e0fa54b143ef",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",

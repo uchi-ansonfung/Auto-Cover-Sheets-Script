@@ -2,39 +2,47 @@
 
 from __future__ import annotations
 
-import tkinter as tk
 from collections.abc import Callable
 
-import customtkinter as ctk
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QDialog,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
-from coversheets import OUTPUT_PREFIX
-from coversheets.gui.dialogs import center_on_master
+from coversheets import OUTPUT_PREFIX, __author__, __version__
+from coversheets.gui.theme import set_button_role
 
 
-class WelcomeDialog(ctk.CTkToplevel):
+class WelcomeDialog(QDialog):
     """Short guided intro shown once (unless the user opts out)."""
 
     def __init__(
         self,
-        master: tk.Misc,
+        parent: QWidget | None = None,
         *,
         on_finish: Callable[[bool], None] | None = None,
     ) -> None:
-        super().__init__(master)
-        self.title("Welcome")
-        self.resizable(False, False)
-        self.transient(master)
+        super().__init__(parent)
+        self.setWindowTitle("Welcome")
+        self.setModal(True)
+        self.setMinimumWidth(440)
         self._on_finish = on_finish
-        self._dont_show = ctk.BooleanVar(value=False)
 
-        pad = {"padx": 20, "pady": 6}
-
-        ctk.CTkLabel(
-            self,
-            text="Add cover sheets to exhibit PDFs",
-            font=ctk.CTkFont(size=16, weight="bold"),
-            anchor="w",
-        ).pack(anchor="w", padx=20, pady=(20, 8))
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 22, 24, 20)
+        layout.setSpacing(10)
+        heading = QLabel("Add cover sheets to exhibit PDFs")
+        font = heading.font()
+        font.setPointSize(14)
+        font.setBold(True)
+        heading.setFont(font)
+        heading.setWordWrap(True)
+        layout.addWidget(heading)
 
         steps = [
             "1. Open a folder of PDFs (or add files).",
@@ -44,42 +52,36 @@ class WelcomeDialog(ctk.CTkToplevel):
             "(your originals stay unchanged).",
         ]
         for line in steps:
-            ctk.CTkLabel(self, text=line, anchor="w", justify="left").pack(
-                anchor="w", **pad
-            )
+            label = QLabel(line)
+            label.setWordWrap(True)
+            layout.addWidget(label)
+            layout.addSpacing(4)
 
-        ctk.CTkLabel(
-            self,
-            text="Tip: turn on “Make text searchable” if the scans should be searchable.",
-            text_color=("gray40", "gray60"),
-            anchor="w",
-            justify="left",
-            wraplength=400,
-        ).pack(anchor="w", padx=20, pady=(8, 4))
-
-        ctk.CTkCheckBox(
-            self,
-            text="Don’t show this again",
-            variable=self._dont_show,
-        ).pack(anchor="w", padx=20, pady=(12, 4))
-
-        btn_row = ctk.CTkFrame(self, fg_color="transparent")
-        btn_row.pack(fill="x", padx=20, pady=(8, 20))
-        ctk.CTkButton(btn_row, text="Get started", width=120, command=self._close).pack(
-            side="right"
+        tip = QLabel(
+            "Tip: turn on “Make text searchable” if the scans should be searchable."
         )
+        tip.setWordWrap(True)
+        tip.setProperty("role", "muted")
+        layout.addWidget(tip)
 
-        self.protocol("WM_DELETE_WINDOW", self._close)
-        self.grab_set()
-        self.focus_set()
-        center_on_master(self, master)
+        self._dont_show = QCheckBox("Don’t show this again")
+        layout.addWidget(self._dont_show)
 
-    def _close(self) -> None:
-        dont = bool(self._dont_show.get())
-        try:
-            self.grab_release()
-        except tk.TclError:
-            pass
-        self.destroy()
+        credit = QLabel(f"{__author__} · v{__version__}")
+        credit.setProperty("role", "muted")
+        layout.addWidget(credit)
+
+        buttons = QHBoxLayout()
+        buttons.addStretch(1)
+        start = QPushButton("Get started")
+        set_button_role(start, "primary")
+        start.setDefault(True)
+        start.clicked.connect(self.accept)
+        buttons.addWidget(start)
+        layout.addLayout(buttons)
+
+    def done(self, result: int) -> None:  # noqa: N802
+        dont = self._dont_show.isChecked()
+        super().done(result)
         if self._on_finish is not None:
             self._on_finish(dont)

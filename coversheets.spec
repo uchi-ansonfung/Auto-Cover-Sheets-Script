@@ -17,7 +17,7 @@ hiddenimports = [
     "coversheets.gui",
     "coversheets.gui.app",
     "coversheets.gui.dialogs",
-    "coversheets.gui.job_list",
+    "coversheets.gui.job_table",
     "coversheets.gui.theme",
     "coversheets.gui.copy",
     "coversheets.gui.options_panel",
@@ -29,8 +29,10 @@ hiddenimports = [
     "coversheets.pdf_ops",
     "coversheets.prefs",
     "coversheets.bundled_tools",
-    "customtkinter",
-    "tkinterdnd2",
+    "PySide6",
+    "PySide6.QtCore",
+    "PySide6.QtGui",
+    "PySide6.QtWidgets",
 ]
 
 datas = []
@@ -49,9 +51,9 @@ def _try_collect(package: str) -> None:
     hiddenimports += pkg_hidden
 
 
-# CustomTkinter ships theme JSON/assets required at runtime.
-_try_collect("customtkinter")
-_try_collect("tkinterdnd2")
+# Qt platform plugins and libraries for the frozen GUI.
+_try_collect("PySide6")
+_try_collect("shiboken6")
 
 # App icon for the GUI window (exe file icon is set on EXE below).
 datas += [

@@ -147,7 +147,7 @@ CI regenerates the SBOM on **release / full Windows builds** only (not required 
 ```
 coversheets/
   __main__.py         # python -m coversheets
-  gui/                # CustomTkinter UI (app, options, preview, welcome, dnd)
+  gui/                # Qt UI (app, options, preview, welcome, dnd)
   cover.py            # cover sheet generation (ReportLab)
   merge.py            # prepend cover + write
   pdf_ops.py          # metadata strip, OCR, optimize, linearize

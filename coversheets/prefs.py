@@ -36,7 +36,7 @@ class AppPreferences:
     output_mode: str = "beside"
     # Window geometry e.g. "1100x740+120+80"
     window_geometry: str = "1100x740"
-    # GUI appearance: "System" | "Light" | "Dark" (CustomTkinter)
+    # GUI appearance: "System" | "Light" | "Dark"
     appearance_mode: str = "System"
     # Toggles (defaults match ProcessOptions / GUI defaults)
     compress: bool = True
@@ -155,7 +155,7 @@ def preferences_from_dict(raw: dict[str, Any]) -> AppPreferences:
         except (TypeError, ValueError):
             continue
     prefs.version = PREFS_VERSION
-    # Normalize appearance_mode to known CustomTkinter values.
+    # Normalize appearance_mode to known GUI values.
     mode = (prefs.appearance_mode or "System").strip().title()
     if mode not in {"System", "Light", "Dark"}:
         mode = "System"
