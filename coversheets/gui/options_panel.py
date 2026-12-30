@@ -132,6 +132,8 @@ class OptionsPanel(ctk.CTkFrame):
         # Preset + output
         top = ctk.CTkFrame(self, fg_color="transparent")
         top.pack(fill="x", padx=pad_x, pady=(pad_y, 2))
+        self._preset_row = top
+        self._pad_x = pad_x
 
         ctk.CTkLabel(top, text="Preset", font=ctk.CTkFont(weight="bold")).pack(
             side="left"
@@ -166,7 +168,7 @@ class OptionsPanel(ctk.CTkFrame):
         self.folder_radio.pack(side="left", padx=(0, 8))
 
         out_row = ctk.CTkFrame(self, fg_color="transparent")
-        out_row.pack(fill="x", padx=pad_x, pady=(0, 2))
+        self._out_row = out_row
         self.output_entry = ctk.CTkEntry(out_row, textvariable=self.output_dir_var)
         self.output_entry.pack(side="left", fill="x", expand=True, padx=(0, 8))
         self.browse_btn = ctk.CTkButton(
@@ -175,13 +177,14 @@ class OptionsPanel(ctk.CTkFrame):
         self.browse_btn.pack(side="left")
         self.output_dir_var.trace_add("write", lambda *_: self._on_field_change())
 
-        ctk.CTkLabel(
+        self._example_label = ctk.CTkLabel(
             self,
             textvariable=self.example_var,
             text_color=("gray40", "gray60"),
             anchor="w",
             justify="left",
-        ).pack(fill="x", padx=pad_x, pady=(0, pad_y))
+        )
+        self._example_label.pack(fill="x", padx=pad_x, pady=(0, pad_y))
 
         # Title vertical position (layout)
         pos_row = ctk.CTkFrame(self, fg_color="transparent")
@@ -209,6 +212,7 @@ class OptionsPanel(ctk.CTkFrame):
         # Legal options
         legal = ctk.CTkFrame(self, fg_color="transparent")
         legal.pack(fill="x", padx=pad_x, pady=(0, 4))
+        self._legal_row = legal
         self._legal_cbs: list[ctk.CTkCheckBox] = []
         for text, var, key in (
             ("Remove hidden document info", self.strip_metadata_var, "strip"),
@@ -234,7 +238,7 @@ class OptionsPanel(ctk.CTkFrame):
             anchor="w",
             font=ctk.CTkFont(size=12),
         )
-        self._ocr_hint.pack(fill="x", padx=pad_x, pady=(0, 4))
+        self._ocr_hint_pad = pad_x
 
         # Advanced accordion
         adv_header = ctk.CTkFrame(self, fg_color="transparent")
@@ -302,12 +306,19 @@ class OptionsPanel(ctk.CTkFrame):
         if ocr_available():
             self._ocr_cb.configure(state="normal")
             self._ocr_hint.configure(text="")
+            self._ocr_hint.pack_forget()
         else:
             self.ocr_var.set(False)
             self._ocr_cb.configure(state="disabled")
             self._ocr_hint.configure(
                 text="Searchable text isn’t available in this install "
                 "(use the Windows full setup package)."
+            )
+            self._ocr_hint.pack(
+                fill="x",
+                padx=self._ocr_hint_pad,
+                pady=(0, 4),
+                after=self._legal_row,
             )
         if linearize_available():
             self._linearize_cb.configure(state="normal")
@@ -320,6 +331,15 @@ class OptionsPanel(ctk.CTkFrame):
         state = "normal" if folder_mode else "disabled"
         self.output_entry.configure(state=state)
         self.browse_btn.configure(state=state)
+        if folder_mode:
+            self._out_row.pack(
+                fill="x",
+                padx=self._pad_x,
+                pady=(0, 2),
+                after=self._preset_row,
+            )
+        else:
+            self._out_row.pack_forget()
 
     def _update_example(self) -> None:
         self.example_var.set(

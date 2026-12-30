@@ -34,8 +34,8 @@ class AppPreferences:
     output_dir: str = ""
     # "beside" = next to each source; "folder" = single output_dir
     output_mode: str = "beside"
-    # Window geometry e.g. "1000x640+120+80"
-    window_geometry: str = "1000x640"
+    # Window geometry e.g. "1100x740+120+80"
+    window_geometry: str = "1100x740"
     # GUI appearance: "System" | "Light" | "Dark" (CustomTkinter)
     appearance_mode: str = "System"
     # Toggles (defaults match ProcessOptions / GUI defaults)

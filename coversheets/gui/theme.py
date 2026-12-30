@@ -6,6 +6,9 @@ import customtkinter as ctk
 
 APPEARANCE_MODES = ("System", "Light", "Dark")
 DEFAULT_COLOR_THEME = "blue"
+DEFAULT_WINDOW_GEOMETRY = "1100x740"
+MIN_WINDOW_WIDTH = 960
+MIN_WINDOW_HEIGHT = 680
 
 
 def normalize_appearance_mode(mode: str | None) -> str:

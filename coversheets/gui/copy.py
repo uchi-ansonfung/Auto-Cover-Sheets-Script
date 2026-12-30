@@ -2,11 +2,25 @@
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
 from coversheets import OUTPUT_PREFIX
 from coversheets.options import ProcessOptions
+
+_PROGRESS_PREFIX = re.compile(r"^\[(\d+)/(\d+)\]\s+(.*)$")
+_PROCESSING_COUNT = re.compile(r"^Processing \d+ PDF\(s\)$")
+_CANCELLED_AFTER = re.compile(
+    r"^Cancelled after completing (\d+) of (\d+) \((\d+) left unprocessed\)\.$"
+)
+_SKIP_LINE = re.compile(
+    r"^Skip (.+) \(output exists: (.+); use force to overwrite\)$"
+)
+_PROCESS_FILE = re.compile(r"^Processing (.+?)  \(label=.*\)\.\.\.$")
+_BATCH_SUMMARY = re.compile(
+    r"^(Done|Cancelled)\. processed=\d+ skipped=\d+ failed=\d+ cancelled=\d+ total=\d+"
+)
 
 # --- Short labels -----------------------------------------------------------
 
@@ -149,6 +163,60 @@ def preview_target_index(
     if selected:
         return max(i for i in selected if 0 <= i < job_count)
     return 0 if job_count == 1 else None
+
+
+def plain_progress_line(message: str) -> str | None:
+    """
+    Turn a pipeline log line into GUI language.
+
+    Returns None when the line should be omitted (blank lines, duplicate
+    option dumps, or the machine-readable batch summary).
+    """
+    text = (message or "").rstrip()
+    if not text:
+        return None
+    if text.startswith("Writing "):
+        text = "Saving " + text[len("Writing ") :]
+    if text.startswith("Option: "):
+        return None
+    if _PROCESSING_COUNT.match(text):
+        return None
+    if _BATCH_SUMMARY.match(text):
+        return None
+    if text.startswith("Output directory: "):
+        return f"Saving into {text[len('Output directory: '):]}"
+    if text.startswith("ERROR: "):
+        return text[len("ERROR: ") :]
+    cancelled = _CANCELLED_AFTER.match(text)
+    if cancelled:
+        done, total, left = cancelled.groups()
+        return f"Stopped after {done} of {total} files ({left} left)."
+    if text == "No jobs selected.":
+        return "No PDFs were selected."
+    if text == "Failures:":
+        return "Some files need attention:"
+    if text.startswith("  - "):
+        return text.strip()
+
+    prefixed = _PROGRESS_PREFIX.match(text)
+    if prefixed:
+        rest = prefixed.group(3)
+        processing = _PROCESS_FILE.match(rest)
+        if processing:
+            return f"Adding a cover to {processing.group(1)}…"
+        if rest.startswith("Saved "):
+            dest = rest[len("Saved ") :].strip()
+            return f"Saved {Path(dest).name}"
+        skipped = _SKIP_LINE.match(rest)
+        if skipped:
+            name, existing = skipped.groups()
+            return f"Skipped {name} because {existing} already exists."
+        if rest.startswith("ERROR "):
+            return f"Could not finish {rest[len('ERROR '):]}"
+        if rest.startswith("Would "):
+            return rest
+        return rest
+    return text
 
 
 def done_headline(result) -> tuple[str, str]:

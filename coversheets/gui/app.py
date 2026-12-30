@@ -18,6 +18,7 @@ from coversheets.gui.copy import (
     STEP_LABELS,
     empty_list_blurb,
     plain_option_lines,
+    plain_progress_line,
     preview_target_index,
     status_for_jobs,
 )
@@ -26,7 +27,14 @@ from coversheets.gui.dnd import dnd_available, make_dnd_root, register_drop_targ
 from coversheets.gui.job_list import JobListFrame
 from coversheets.gui.options_panel import OptionsPanel
 from coversheets.gui.preview import CoverPreview
-from coversheets.gui.theme import APPEARANCE_MODES, apply_appearance, normalize_appearance_mode
+from coversheets.gui.theme import (
+    APPEARANCE_MODES,
+    DEFAULT_WINDOW_GEOMETRY,
+    MIN_WINDOW_HEIGHT,
+    MIN_WINDOW_WIDTH,
+    apply_appearance,
+    normalize_appearance_mode,
+)
 from coversheets.gui.welcome import WelcomeDialog
 from coversheets.options import ProcessOptions
 from coversheets.pdf_ops import linearize_available, ocr_available
@@ -83,7 +91,7 @@ class CoverSheetsApp(CoverSheetsAppRoot):  # type: ignore[misc, valid-type]
         super().__init__()
         configure_bundled_tools()
         self.title(f"Automatic Exhibit Cover Sheets v{__version__}")
-        self.minsize(920, 560)
+        self.minsize(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
         _apply_window_icon(self)
 
         self._prefs = load_preferences()
@@ -107,11 +115,11 @@ class CoverSheetsApp(CoverSheetsAppRoot):  # type: ignore[misc, valid-type]
         )
         self.status_var = ctk.StringVar(value=status_for_jobs(0, 0))
 
-        geo = (self._prefs.window_geometry or "1000x640").strip() or "1000x640"
+        geo = (self._prefs.window_geometry or DEFAULT_WINDOW_GEOMETRY).strip() or DEFAULT_WINDOW_GEOMETRY
         try:
             self.geometry(geo)
         except tk.TclError:
-            self.geometry("1000x640")
+            self.geometry(DEFAULT_WINDOW_GEOMETRY)
 
         self._build_ui()
         self._setup_dnd()
@@ -155,12 +163,13 @@ class CoverSheetsApp(CoverSheetsAppRoot):  # type: ignore[misc, valid-type]
 
         right_top = ctk.CTkFrame(top, fg_color="transparent")
         right_top.pack(side="right")
-        ctk.CTkButton(
+        self._help_btn = _secondary_button(
             right_top,
             text="?",
             width=32,
             command=self._show_welcome,
-        ).pack(side="left", padx=(0, 8))
+        )
+        self._help_btn.pack(side="left", padx=(0, 8))
         ctk.CTkLabel(right_top, text="Theme").pack(side="left", padx=(0, 6))
         self.appearance_menu = ctk.CTkOptionMenu(
             right_top,
@@ -170,6 +179,32 @@ class CoverSheetsApp(CoverSheetsAppRoot):  # type: ignore[misc, valid-type]
             command=self._on_appearance_change,
         )
         self.appearance_menu.pack(side="left")
+
+        # Footer and generate stay packed to the bottom so they remain
+        # visible when the window is short or More options is open.
+        footer = ctk.CTkLabel(
+            self,
+            text=f"{__author__} · v{__version__}",
+            text_color=("gray50", "gray55"),
+            anchor="e",
+            font=ctk.CTkFont(size=11),
+        )
+        footer.pack(side="bottom", anchor="e", padx=pad_x, pady=(0, 8))
+
+        bottom = ctk.CTkFrame(self, fg_color="transparent")
+        bottom.pack(side="bottom", fill="x", padx=pad_x, pady=(0, pad_y))
+        ctk.CTkLabel(bottom, textvariable=self.status_var, anchor="w").pack(
+            side="left", fill="x", expand=True
+        )
+        self.generate_btn = ctk.CTkButton(
+            bottom,
+            text="Generate cover sheets",
+            width=200,
+            height=40,
+            font=ctk.CTkFont(size=14, weight="bold"),
+            command=self._on_generate,
+        )
+        self.generate_btn.pack(side="right")
 
         # Toolbar
         toolbar = ctk.CTkFrame(self, fg_color="transparent")
@@ -183,9 +218,19 @@ class CoverSheetsApp(CoverSheetsAppRoot):  # type: ignore[misc, valid-type]
             ("Include all", self._on_include_all),
             ("Exclude all", self._on_exclude_all),
         ):
-            btn = ctk.CTkButton(toolbar, text=text, width=0, command=cmd)
+            btn = _secondary_button(toolbar, text=text, width=0, command=cmd)
             btn.pack(side="left", padx=(0, 6))
             self._toolbar_buttons.append(btn)
+
+        # Options sit above Generate so the list can shrink when the
+        # window is short or More options is expanded.
+        self.options = OptionsPanel(
+            self,
+            self._prefs,
+            on_change=self._on_options_changed,
+            dialog_initial_dir=self._dialog_initial_dir,
+        )
+        self.options.pack(side="bottom", fill="x", padx=pad_x, pady=(0, pad_y))
 
         # Main split: list + preview
         body = ctk.CTkFrame(self, fg_color="transparent")
@@ -212,40 +257,7 @@ class CoverSheetsApp(CoverSheetsAppRoot):  # type: ignore[misc, valid-type]
 
         self.preview = CoverPreview(body, width=240)
         self.preview.grid(row=0, column=1, sticky="nsew")
-
-        # Options
-        self.options = OptionsPanel(
-            self,
-            self._prefs,
-            on_change=self._on_options_changed,
-            dialog_initial_dir=self._dialog_initial_dir,
-        )
-        self.options.pack(fill="x", padx=pad_x, pady=(0, pad_y))
         self._sync_preview_position()
-
-        # Bottom status + generate
-        bottom = ctk.CTkFrame(self, fg_color="transparent")
-        bottom.pack(fill="x", padx=pad_x, pady=(0, pad_y))
-        ctk.CTkLabel(bottom, textvariable=self.status_var, anchor="w").pack(
-            side="left", fill="x", expand=True
-        )
-        self.generate_btn = ctk.CTkButton(
-            bottom,
-            text="Generate cover sheets",
-            width=200,
-            height=36,
-            font=ctk.CTkFont(size=14, weight="bold"),
-            command=self._on_generate,
-        )
-        self.generate_btn.pack(side="right")
-
-        ctk.CTkLabel(
-            self,
-            text=f"{__author__} · v{__version__}",
-            text_color=("gray50", "gray55"),
-            anchor="e",
-            font=ctk.CTkFont(size=11),
-        ).pack(anchor="e", padx=pad_x, pady=(0, 8))
 
         self._update_steps()
 
@@ -266,7 +278,7 @@ class CoverSheetsApp(CoverSheetsAppRoot):  # type: ignore[misc, valid-type]
         try:
             geometry = self.geometry()
         except tk.TclError:
-            geometry = self._prefs.window_geometry or "1000x640"
+            geometry = self._prefs.window_geometry or DEFAULT_WINDOW_GEOMETRY
         base = self.options.collect_into_prefs(self._prefs)
         base.window_geometry = geometry
         base.appearance_mode = normalize_appearance_mode(self.appearance_var.get())
@@ -339,11 +351,20 @@ class CoverSheetsApp(CoverSheetsAppRoot):  # type: ignore[misc, valid-type]
             active = 2
         for i, lbl in enumerate(self._step_labels):
             if i == active:
-                lbl.configure(text_color=("#1F6AA5", "#3B8ED0"))
+                lbl.configure(
+                    text_color=("#1F6AA5", "#3B8ED0"),
+                    font=ctk.CTkFont(size=14, weight="bold"),
+                )
             elif i < active:
-                lbl.configure(text_color=("gray30", "gray70"))
+                lbl.configure(
+                    text_color=("gray30", "gray70"),
+                    font=ctk.CTkFont(size=13, weight="bold"),
+                )
             else:
-                lbl.configure(text_color=("gray50", "gray55"))
+                lbl.configure(
+                    text_color=("gray50", "gray55"),
+                    font=ctk.CTkFont(size=13),
+                )
 
     def _on_selection_changed(self) -> None:
         jobs = self.job_list.jobs
@@ -622,11 +643,9 @@ class CoverSheetsApp(CoverSheetsAppRoot):  # type: ignore[misc, valid-type]
 
         def worker() -> None:
             def log(msg: str) -> None:
-                # Soften a few pipeline messages for the progress log.
-                text = msg
-                if text.startswith("Writing "):
-                    text = text.replace("Writing ", "Saving ", 1)
-                self._msg_queue.put(("log", text))
+                text = plain_progress_line(msg)
+                if text:
+                    self._msg_queue.put(("log", text))
 
             def progress(current: int, total: int, name: str) -> None:
                 self._msg_queue.put(("progress", (current, total, name)))
@@ -658,6 +677,10 @@ class CoverSheetsApp(CoverSheetsAppRoot):  # type: ignore[misc, valid-type]
                 pass
         try:
             self.appearance_menu.configure(state=state)
+        except tk.TclError:
+            pass
+        try:
+            self._help_btn.configure(state=state)
         except tk.TclError:
             pass
 
@@ -736,6 +759,19 @@ class CoverSheetsApp(CoverSheetsAppRoot):  # type: ignore[misc, valid-type]
         self._save_preferences()
         self._close_progress_window()
         self.destroy()
+
+
+def _secondary_button(master: ctk.CTkBaseClass, **kwargs: Any) -> ctk.CTkButton:
+    """Quiet outlined button so Generate stays the primary action."""
+    return ctk.CTkButton(
+        master,
+        fg_color="transparent",
+        border_width=1,
+        border_color=("gray60", "gray45"),
+        text_color=("gray15", "gray90"),
+        hover_color=("gray85", "gray30"),
+        **kwargs,
+    )
 
 
 def run_app(initial_folder: Path | None = None) -> int:
