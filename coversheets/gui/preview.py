@@ -1,106 +1,141 @@
-"""Live cover-sheet mockup (no PDF rasterization)."""
+"""Cover preview: mock card, or a raster of the real cover when possible."""
 
 from __future__ import annotations
 
-import tkinter as tk
-
-import customtkinter as ctk
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QImage, QPixmap
+from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from coversheets.cover import (
     DEFAULT_VERTICAL_POSITION,
+    create_cover_sheet,
     normalize_vertical_position,
     preview_rely_for_position,
 )
 
 
-class CoverPreview(ctk.CTkFrame):
-    """
-    Portrait card that approximates the letter cover sheet.
+def pypdfium2_available() -> bool:
+    """True when cover pages can be rasterized."""
+    try:
+        import pypdfium2  # noqa: F401
+    except Exception:
+        return False
+    return True
 
-    Shows the cover title in bold, matching the real PDF layout
-    closely enough for non-technical users to trust the label.
-    """
 
-    def __init__(self, master: ctk.CTkBaseClass, **kwargs: object) -> None:
-        super().__init__(master, **kwargs)  # type: ignore[arg-type]
+def rasterize_cover_page(
+    title: str,
+    *,
+    vertical_position: str = DEFAULT_VERTICAL_POSITION,
+    scale: float = 1.4,
+) -> QImage | None:
+    """Render the generated cover PDF to a QImage, or None if unavailable."""
+    if not pypdfium2_available():
+        return None
+    try:
+        import pypdfium2 as pdfium
+
+        buffer = create_cover_sheet(title, vertical_position=vertical_position)
+        pdf = pdfium.PdfDocument(buffer.getvalue())
+        page = pdf[0]
+        bitmap = page.render(scale=scale)
+        pil = bitmap.to_pil().convert("RGB")
+        data = pil.tobytes("raw", "RGB")
+        image = QImage(
+            data,
+            pil.width,
+            pil.height,
+            pil.width * 3,
+            QImage.Format.Format_RGB888,
+        )
+        return image.copy()
+    except Exception:
+        return None
+
+
+class CoverPreview(QWidget):
+    """Portrait preview of the selected cover title."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
         self._title = ""
         self._filename = ""
         self._vertical_position = DEFAULT_VERTICAL_POSITION
+        self._updating = False
 
-        ctk.CTkLabel(
-            self,
-            text="Cover preview",
-            font=ctk.CTkFont(weight="bold"),
-            anchor="w",
-        ).pack(anchor="w", padx=8, pady=(8, 4))
+        layout = QVBoxLayout(self)
+        heading = QLabel("Cover preview")
+        font = heading.font()
+        font.setBold(True)
+        heading.setFont(font)
+        layout.addWidget(heading)
 
-        # Letter aspect ~ 8.5 x 11 → width/height ≈ 0.773
-        self._page = ctk.CTkFrame(
-            self,
-            fg_color=("white", "#f0f0f0"),
-            border_width=1,
-            border_color=("gray70", "gray40"),
-            width=200,
-            height=260,
+        self._page = QLabel("Select a file\nto preview")
+        self._page.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._page.setMinimumSize(180, 240)
+        self._page.setWordWrap(True)
+        self._page.setStyleSheet(
+            "QLabel { background: white; color: #333; border: 1px solid #b0b0b0; }"
         )
-        self._page.pack(padx=16, pady=8)
-        self._page.pack_propagate(False)
+        layout.addWidget(self._page, 1)
 
-        self._title_label = ctk.CTkLabel(
-            self._page,
-            text="Select a file\nto preview",
-            font=ctk.CTkFont(family="Times", size=16, weight="bold"),
-            text_color=("gray30", "gray20"),
-            justify="center",
-            wraplength=170,
-        )
-        self._apply_title_place()
-
-        self._caption = ctk.CTkLabel(
-            self,
-            text="",
-            text_color=("gray40", "gray60"),
-            anchor="w",
-            justify="left",
-            wraplength=220,
-        )
-        self._caption.pack(fill="x", padx=8, pady=(0, 8))
-
-        self.bind("<Configure>", self._on_resize)
+        self._caption = QLabel("")
+        self._caption.setWordWrap(True)
+        layout.addWidget(self._caption)
 
     def clear(self, message: str = "Select a file to preview its cover.") -> None:
         self._title = ""
         self._filename = ""
-        self._title_label.configure(text=message.replace(". ", ".\n"))
-        self._caption.configure(text="")
+        self._page.setPixmap(QPixmap())
+        self._page.setText(message.replace(". ", ".\n"))
+        self._caption.setText("")
 
-    def show(self, *, title: str, filename: str = "") -> None:
+    def show_cover(self, *, title: str, filename: str = "") -> None:
         text = (title or "").strip() or "(empty title)"
         self._title = text
         self._filename = filename
-        self._title_label.configure(text=text)
-        if filename:
-            self._caption.configure(text=f"Selected: {filename}")
+        image = rasterize_cover_page(
+            text, vertical_position=self._vertical_position
+        )
+        if image is not None:
+            pix = QPixmap.fromImage(image)
+            target = self._page.size()
+            if target.width() < 40 or target.height() < 40:
+                target = self._page.minimumSize()
+            self._page.setPixmap(
+                pix.scaled(
+                    target,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation,
+                )
+            )
+            self._page.setText("")
         else:
-            self._caption.configure(text="")
+            self._page.setPixmap(QPixmap())
+            rely = preview_rely_for_position(self._vertical_position)
+            if rely < 0.4:
+                self._page.setAlignment(
+                    Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
+                )
+                self._page.setContentsMargins(12, 28, 12, 12)
+            else:
+                self._page.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                self._page.setContentsMargins(12, 12, 12, 12)
+            self._page.setText(text)
+        self._caption.setText(f"Selected: {filename}" if filename else "")
 
     def set_vertical_position(self, vertical_position: str) -> None:
-        """Update title placement to match PDF vertical_position option."""
         self._vertical_position = normalize_vertical_position(vertical_position)
-        self._apply_title_place()
+        if self._title:
+            self.show_cover(title=self._title, filename=self._filename)
 
-    def _apply_title_place(self) -> None:
-        rely = preview_rely_for_position(self._vertical_position)
-        self._title_label.place(relx=0.5, rely=rely, anchor="center")
-
-    def _on_resize(self, _event: tk.Event | None = None) -> None:  # type: ignore[type-arg]
-        # Keep page roughly letter-shaped within available width.
-        try:
-            width = max(self.winfo_width() - 40, 140)
-        except tk.TclError:
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        if self._updating:
             return
-        page_w = min(220, max(140, width))
-        page_h = int(page_w * 11 / 8.5)
-        page_h = min(page_h, 300)
-        self._page.configure(width=page_w, height=page_h)
-        self._title_label.configure(wraplength=max(page_w - 24, 80))
+        if self._title and self._page.pixmap() is not None and not self._page.pixmap().isNull():
+            self._updating = True
+            try:
+                self.show_cover(title=self._title, filename=self._filename)
+            finally:
+                self._updating = False
