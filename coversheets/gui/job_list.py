@@ -118,9 +118,17 @@ class JobRow(ctk.CTkFrame):
 
     def _apply_selected_style(self) -> None:
         if self._selected:
-            self.configure(border_color=("#3B8ED0", "#1F6AA5"), border_width=2)
+            self.configure(
+                border_color=("#3B8ED0", "#1F6AA5"),
+                border_width=2,
+                fg_color=("#E7F1FA", "#1B3A4F"),
+            )
         else:
-            self.configure(border_color=("gray70", "gray35"), border_width=1)
+            self.configure(
+                border_color=("gray70", "gray35"),
+                border_width=1,
+                fg_color=("gray92", "gray20"),
+            )
 
     def sync_from_job(self) -> None:
         """Refresh widgets from the bound JobItem."""

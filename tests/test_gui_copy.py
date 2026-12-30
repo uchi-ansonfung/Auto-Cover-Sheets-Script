@@ -6,6 +6,7 @@ from coversheets.gui.copy import (
     done_headline,
     output_example,
     plain_option_lines,
+    plain_progress_line,
     preview_target_index,
     status_for_jobs,
     truncate_middle,
@@ -54,6 +55,47 @@ def test_plain_option_lines() -> None:
         ProcessOptions(vertical_position="top_third")
     )
     assert any("top third" in line.lower() for line in top_lines)
+
+
+def test_plain_progress_line_hides_pipeline_noise() -> None:
+    assert plain_progress_line("") is None
+    assert plain_progress_line("Processing 5 PDF(s)") is None
+    assert plain_progress_line("Option: compress page streams") is None
+    assert (
+        plain_progress_line(
+            "Done. processed=5 skipped=0 failed=0 cancelled=0 total=5"
+        )
+        is None
+    )
+
+
+def test_plain_progress_line_uses_gui_language() -> None:
+    assert (
+        plain_progress_line(
+            "[1/5] Processing Exhibit_A_Contract.pdf  (label='Exhibit_A_Contract')..."
+        )
+        == "Adding a cover to Exhibit_A_Contract.pdf…"
+    )
+    assert (
+        plain_progress_line("[1/5] Saved /tmp/out/+Exhibit_A_Contract.pdf")
+        == "Saved +Exhibit_A_Contract.pdf"
+    )
+    assert (
+        plain_progress_line(
+            "[2/5] Skip Notes_Draft.pdf "
+            "(output exists: +Notes_Draft.pdf; use force to overwrite)"
+        )
+        == "Skipped Notes_Draft.pdf because +Notes_Draft.pdf already exists."
+    )
+    assert (
+        plain_progress_line("Cancelled after completing 2 of 5 (3 left unprocessed).")
+        == "Stopped after 2 of 5 files (3 left)."
+    )
+    assert plain_progress_line("Writing /tmp/+a.pdf") == "Saving /tmp/+a.pdf"
+    assert (
+        plain_progress_line("[1/5] ERROR bad.pdf: boom")
+        == "Could not finish bad.pdf: boom"
+    )
 
 
 def test_done_headline_success() -> None:
