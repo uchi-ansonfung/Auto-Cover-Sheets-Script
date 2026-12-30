@@ -44,7 +44,8 @@ def add_cover_to_pdf(
 
     Writes to a ``.partial`` temp file first, then renames into place so a
     crash mid-write cannot leave a truncated final PDF. Optional post-steps
-    (OCR, linearize, metadata strip) run on the temp file before the rename.
+    (OCR, metadata strip, linearize) run on the temp file before the rename.
+    Linearize is last so a metadata rewrite cannot drop the linearized layout.
 
     Returns the resolved output path.
     """
@@ -104,6 +105,8 @@ def add_cover_to_pdf(
             writer.write(fh)
 
         # Post-write steps may reintroduce producer/XMP (especially OCR).
+        # Strip before linearize: rewriting a linearized PDF drops that layout,
+        # while linearize preserves already-stripped Info/XMP.
         if ocr:
             run_ocr(
                 tmp_path,
@@ -114,9 +117,9 @@ def add_cover_to_pdf(
                 strip_metadata_file(tmp_path)
 
         if linearize:
-            linearize_pdf(tmp_path)
             if strip_metadata:
                 strip_metadata_file(tmp_path)
+            linearize_pdf(tmp_path)
 
         # Atomic replace of the final destination.
         tmp_path.replace(output_path)
